@@ -969,83 +969,95 @@ const overlaps = (a, b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.
 function generateLevel(n, mode) {
     const platforms = [], keys = [], fishes = [], hazards = [], springs = [], winds = [];
     const vertical = mode === 'challenge' || mode === 'adventure';
-    const count = 10 + Math.min(7, Math.floor(n / 6));
-    const theme = n % 5; 
-    let x = vertical ? 120 : 50, y = 410;
+    const tier = n < 11 ? 1 : n < 31 ? 2 : 3;          // сложность по номеру уровня
+    const count = vertical ? (8 + Math.min(6, Math.floor(n / 6))) : (10 + Math.min(8, Math.floor(n / 5)));
+    const hard = tier >= 2, brutal = tier >= 3;
 
-    for (let i = 0; i < count; i++) {
-        // --- стартовая платформа: всегда внизу, по центру ---
-        if (i === 0) {
-            platforms.push({ x: 420, y: 430, w: 160, h: 24, type: 'roof' });
-            continue;
+    // стартовая платформа: широкая, внизу, по центру — прыжок с неё всегда полный
+    platforms.push({ x: 340, y: 432, w: 220, h: 24, type: 'roof' });
+
+    const place = (prev, i, layout) => {
+        const wave = Math.sin(n * 1.7 + i * 2.3), alt = Math.cos(n * 1.1 + i * 1.9);
+        const w = 150 + Math.round((1 + wave) * 22) + (brutal ? -12 : 0);   // уже = сложнее
+        let x = 0, y = 0, up = 0;
+        const roll = Math.random();
+        const climb = prev.y > 420 ? true : prev.y < 220 ? false : (i < count * 0.62) ? true
+                    : (vertical && roll < 0.34) ? true : roll < 0.22;
+        if (climb) {                                  // подъём: малый сдвиг по X — всегда допрыгиваем
+            up = 62 + Math.round(Math.random() * (brutal ? 42 : hard ? 34 : 22));
+            y = prev.y - up;
+            x = prev.x + Math.round((Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 110));
+        } else if (!vertical && roll < 0.30 && i > 2) { // каскад вниз — большой шаг вправо
+            y = prev.y + 46 + Math.round(Math.random() * (brutal ? 64 : 40));
+            x = prev.x + prev.w + 120 + Math.round((wave + 1) * 30);
+        } else if (roll < 0.46 && i > 2) {             // карман слева — возврат назад
+            y = prev.y - 10 + Math.round(Math.random() * 50);
+            x = prev.x - w - 46 - Math.round(Math.random() * 70);
+        } else {                                       // обычный шаг
+            y = prev.y - 20 + Math.round(wave * 36 + alt * 16);
+            x = prev.x + prev.w + 90 + Math.round((wave + 1) * 20);
         }
+        // жёсткие гарантии достижимости: подъём ≤ 104, падение ≤ 118, горизонт ≤ 300
+        if (y < prev.y && prev.y - y > 104) y = prev.y - 104;
+        if (y > prev.y && y - prev.y > 118) y = prev.y + 118;
+        if (Math.abs(x - prev.x) > 300) x = prev.x + (x > prev.x ? 300 : -300);
+        if (x < 30) x = 30; if (x + w > 970) x = 970 - w;
+        if (y < 18) y = 18; if (y > 560) y = 560;
 
+        let overlap = false;
+        for (const p of platforms) {
+            if (x < p.x + p.w + 14 && x + w > p.x - 14 && y < p.y + p.h + 34 && y + 24 > p.y - 34) { overlap = true; break; }
+        }
+        if (overlap) { x += 26; if (x + w > 970) x = 30; }   // аварийный сдвиг, всегда сходится
+        return { x, y, w, h: 24, type: 'roof' };
+    };
+
+    for (let i = 1; i < count; i++) {
         const prev = platforms[i - 1];
-        const wave = Math.sin(n * 1.7 + i * 2.3);
-        const altWave = Math.cos(n * 1.1 + i * 1.9);
-        const w = (theme === 2 ? 190 : 165) + Math.round((1 + wave) * 18);
-        let x = 0, y = 0, pType = 'roof', moveProps = {};
+        const p = place(prev, i, 'default');
+        // типы платформ: лёд на спусках, движущиеся — со 2-го тира
+        if (p.y > prev.y && hard && Math.random() < 0.5) p.type = 'ice';
+        else if (i > 1 && i < count - 2 && brutal && Math.random() < 0.34) { p.type = 'moving'; p.origin = p.x; p.seed = i * 7.3; }
+        else if (i > 1 && i < count - 2 && hard && Math.random() < 0.22) p.type = 'ice';
 
-        // --- 3 новых раскладки + запасная «достижимая» ---
-        const layoutRoll = Math.random();
-        let layout = 'default';
-        if (vertical && layoutRoll < 0.18) layout = 'up';        // прямо над игроком
-        else if (layoutRoll < 0.30) layout = 'left';            // карман слева
-        else if (!vertical && layoutRoll < 0.40) layout = 'down'; // каскад вниз
-
-        let attempts = 0, placed = false;
-        while (!placed && attempts < 120) {
-            attempts++;
-            if (layout === 'up') {
-                // Вертикальный колодец: почти под потолок прыжка, малый сдвиг по X
-                x = clamp(prev.x + (Math.random() < 0.5 ? -1 : 1) * Math.round(Math.random() * 60), 60, 1000 - w - 60);
-                y = prev.y - (95 + Math.random() * 30);
-            } else if (layout === 'left') {
-                // Карман слева — возврат назад
-                x = prev.x - w - 40 - Math.round(Math.random() * 50);
-                y = prev.y - Math.round(Math.random() * 40);
-            } else if (layout === 'down') {
-                // Спуск вниз, большой шаг вправо
-                x = prev.x + prev.w + 80 + Math.round((wave + 1) * 20);
-                y = prev.y + 40 + Math.round(Math.random() * 25);
-            } else {
-                if (vertical) {
-                    const lane = (i + (n % 3)) % 6;
-                    x = 110 + Math.min(lane, 6 - lane) * 195;
-                    y = prev.y - (60 + Math.random() * 15);
-                } else {
-                    const extraGap = theme === 3 ? 35 : (theme === 2 ? 20 : 0);
-                    x = prev.x + prev.w + 60 + extraGap + Math.round((wave + 1) * 15);
-                    let dy = Math.round(wave * 40 + altWave * 15);
-                    y = prev.y + dy;
-                    if (y < prev.y - 50) y = prev.y - 50;
-                    if (y > prev.y + 70) y = prev.y + 70;
-                }
-            }
-
-            // Жёсткая гарантия достижимости: перепад высот ≤ 110, горизонталь ≤ 340
-            if (Math.abs(y - prev.y) > 110) y = prev.y - (y > prev.y ? 110 : -110);
-            if (Math.abs(x - prev.x) > 340) x = prev.x + (x > prev.x ? 340 : -340);
-            if (x < 0) x = 0; if (x + w > 1000) x = 1000 - w;
-            if (y < 20) y = 20; if (y > 560) y = 560;
-
-            let overlap = false;
-            for (const p of platforms) {
-                if (x < p.x + p.w + 15 && x + w > p.x - 15 && y < p.y + p.h + 15 && y + 24 > p.y - 15) { overlap = true; break; }
-                if (x < p.x + p.w && x + w > p.x && Math.abs(y - p.y) < 46) { overlap = true; break; }
-            }
-            if (!overlap) placed = true;
-            else if (vertical) { x += 40; if (x + w > 1000) x = 60; }
-            else y += 16;
+        if (p.y > prev.y + 30 && brutal && Math.random() < 0.6) {   // тёплый воздух над подъёмом
+            winds.push({ x: p.x - 26, y: p.y - 86, w: p.w + 52, h: 86 });
+            if (Math.random() < 0.5) springs.push({ x: p.x + p.w / 2 - 13, y: p.y - 28, w: 26, h: 28, bounce: 0 });
         }
+        if (p.type === 'roof' && i > 2 && i < count - 2 && Math.random() < (brutal ? 0.5 : hard ? 0.3 : 0)) {
+            const side = Math.random() < 0.5;
+            hazards.push({ x: p.x + (side ? 4 : p.w - 22), y: p.y - 18, w: 18, h: 18, type: 'spike', dead: false, origin: p.x });
+        }
+        if (brutal && i > 3 && i < count - 3 && Math.random() < 0.26 && hazards.length < 6) {
+            hazards.push({ x: p.x + 20 + Math.random() * (p.w - 60), y: p.y - 22, w: 22, h: 20, type: 'ghost', dead: false, origin: p.x + 10 });
+        }
+        platforms.push(p);
+    }
 
-    const end = platforms[count - 1];
+    // три ключа — по одному каждого цвета, на разных платформах, не стартовая и не последняя
+    const keySpots = [2, Math.min(2, count - 3), Math.max(3, Math.floor(count / 2)), Math.max(4, count - 2)];
+    for (let c = 0; c < 3; c++) {
+        const idx = keySpots[c];
+        const kp = platforms[idx] || platforms[Math.min(idx, platforms.length - 1)];
+        const frac = [0.28, 0.55, 0.80][c];
+        keys.push({ x: kp.x + frac * (kp.w - 28) - 12, y: kp.y - 26, w: 24, h: 28, color: c, taken: false });
+    }
+    // рыбки — на средних платформах
+    for (let f = 0; f < Math.min(3, count - 4); f++) {
+        const fp = platforms[3 + f * Math.max(1, Math.floor((count - 6) / 3))];
+        fishes.push({ x: fp.x + 30 + f * 40, y: fp.y - 22, w: 22, h: 16, id: n * 100 + f, taken: false });
+    }
+
+    const end = platforms[platforms.length - 1];
+    // последняя платформа всегда внизу и без шипов — ворота там
+    if (end.y < 360) { const last = platforms.pop(); last.y = 430; platforms.push(last); }
+    const tail = platforms[platforms.length - 1];
     return {
         platforms, keys, fishes, hazards, springs, winds,
-        gate: { x: end.x + end.w - 65, y: end.y - 68, w: 48, h: 68 },
-        width: vertical ? 1000 : end.x + end.w + 50,
-        top: Math.min(0, end.y - 320),
-        bottom: Math.max(600, end.y + 180)
+        gate: { x: tail.x + tail.w - 70, y: tail.y - 68, w: 48, h: 68 },
+        width: vertical ? 1000 : tail.x + tail.w + 60,
+        top: Math.min(0, tail.y - 300),
+        bottom: Math.max(620, tail.y + 200)
     };
 }
 
@@ -1071,6 +1083,7 @@ function loadLevel() {
     levelDeaths = profile.levelDeaths || 0;
     levelTime = profile.levelTime || 0;
     petFallSaveUsed = !!profile.turtleUsed;
+    for (const b of levelData.platforms) if (b.type === 'moving') { b.origin = b.x; b.dx = 0; }
     respawn();
     syncHUD();
 }
@@ -1231,7 +1244,13 @@ function tick() {
             }
         }
     }
-
+    for (const b of levelData.platforms) {
+        if (b.type === 'moving') {
+            const nx = b.origin + Math.sin(levelTime * 1.6 + (b.seed || 0)) * 42;
+            b.dx = nx - b.x; b.x = nx;
+            if (b.x < 30) b.x = 30; if (b.x + b.w > 970) b.x = 970 - b.w;
+        }
+    }
     const oldBottom = player.y + player.h;
     player.vy += 2250 * step; // Гравитация
     player.y += player.vy * step;
