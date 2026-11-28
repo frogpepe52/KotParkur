@@ -1355,7 +1355,6 @@ function tick() {
     }
     updateCamera();
 }
-
 function loop(now) {
     if (gameState !== 'PLAYING') return;
     accumulator += lastFrame ? Math.min((now-lastFrame)/1000,0.08) : 0;
