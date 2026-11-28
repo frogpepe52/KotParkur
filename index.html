@@ -970,26 +970,69 @@ function generateLevel(n, mode) {
     const platforms = [], keys = [], fishes = [], hazards = [], springs = [], winds = [];
     const vertical = mode === 'challenge' || mode === 'adventure';
     const count = 10 + Math.min(7, Math.floor(n / 6));
-    const theme = n % 5; // 1: Классика, 2: Ледяной каньон, 3: Облака и ветер, 4: Батутный парк, 0: Призовой забег
+    const theme = n % 5; 
     let x = vertical ? 120 : 50, y = 410;
 
     for (let i = 0; i < count; i++) {
         const wave = Math.sin(n * 1.7 + i * 2.3);
         const altWave = Math.cos(n * 1.1 + i * 1.9);
-
-        if (i && vertical) {
-            const lane = (i + (n % 3)) % 6;
-            x = 110 + Math.min(lane, 6 - lane) * 195;
-            y += mode === 'challenge' ? -86 : 92;
-        } else if (i) {
-            const extraGap = theme === 3 ? 35 : (theme === 2 ? 20 : 0);
-            x += platforms[i - 1].w + 52 + extraGap + Math.round((wave + 1) * 22);
-            y = 410 + Math.round(wave * 55 + altWave * 25);
-        }
-
         const w = (theme === 2 ? 190 : 165) + Math.round((1 + wave) * 18);
         let pType = 'roof';
         let moveProps = {};
+
+        let attempts = 0;
+        let placed = false;
+
+        // Умный поиск места для платформы (чтобы не было наложений и "потолков")
+        while (!placed && attempts < 100) {
+            attempts++;
+            if (i) {
+                if (vertical) {
+                    const lane = (i + (n % 3)) % 6;
+                    x = 110 + Math.min(lane, 6 - lane) * 195;
+                    // Безопасный подъем вверх (60-75 пикселей, макс прыжок ~138)
+                    y = platforms[i - 1].y - (60 + Math.random() * 15); 
+                } else {
+                    const extraGap = theme === 3 ? 35 : (theme === 2 ? 20 : 0);
+                    // Достаточный горизонтальный отступ
+                    x = platforms[i - 1].x + platforms[i - 1].w + 60 + extraGap + Math.round((wave + 1) * 15);
+                    // Ограничиваем перепад высот для горизонтали
+                    let dy = Math.round(wave * 40 + altWave * 15); 
+                    y = platforms[i - 1].y + dy;
+                    // Вверх не более 50px (чтобы не биться головой), вниз не более 70px
+                    if (y < platforms[i - 1].y - 50) y = platforms[i - 1].y - 50;
+                    if (y > platforms[i - 1].y + 70) y = platforms[i - 1].y + 70;
+                }
+            }
+
+            // Проверка на пересечения и "глухой потолок"
+            let overlap = false;
+            for (const p of platforms) {
+                // 1. Пересечение прямоугольников с отступом
+                if (x < p.x + p.w + 15 && x + w > p.x - 15 &&
+                    y < p.y + p.h + 15 && y + 24 > p.y - 15) {
+                    overlap = true; break;
+                }
+                // 2. Если новая платформа висит над старой и зазор меньше 46px
+                if (x < p.x + p.w && x + w > p.x) {
+                    if (Math.abs(y - p.y) < 46) {
+                        overlap = true; break;
+                    }
+                }
+            }
+
+            if (!overlap) {
+                placed = true;
+            } else {
+                // Если место занято, сдвигаем вбок (вертикаль) или вниз (горизонталь)
+                if (vertical) {
+                    x += 60; 
+                    if (x + w > 1000) x = 110;
+                } else {
+                    y += 20;
+                }
+            }
+        }
 
         if (i > 0 && i < count - 1) {
             if (theme === 2 && Math.random() < 0.72) pType = 'ice';
@@ -1004,12 +1047,12 @@ function generateLevel(n, mode) {
 
         platforms.push({ x, y, w, h: 24, type: pType, ...moveProps });
 
-        // Пружинка-батут (особенно часто в Батутном парке theme === 4)
+        // Пружинка-батут
         if (pType === 'roof' && i > 0 && i < count - 1 && (theme === 4 ? i % 2 === 1 : i % 5 === 2)) {
             springs.push({ x: x + w - 42, y: y - 10, w: 26, h: 10, bounce: 0 });
         }
 
-        // Тёплый поток воздуха между платформами (особенно в theme === 3)
+        // Тёплый поток воздуха
         if (!vertical && i > 1 && i < count - 2 && (theme === 3 ? i % 3 === 1 : i % 6 === 3)) {
             winds.push({ x: x + w + 12, y: y - 140, w: 46, h: 190 });
         }
@@ -1019,7 +1062,6 @@ function generateLevel(n, mode) {
         if (color >= 0) keys.push({ ...item, color });
         else if (i && i < count - 1) {
             fishes.push({ ...item, id: i });
-            // В призовом уровне (каждый 5-й) спавним дополнительную рыбку!
             if (theme === 0 && i % 2 === 0) fishes.push({ x: x + 24, y: y - 35, w: 24, h: 28, id: i + 100 });
         }
 
@@ -1038,7 +1080,6 @@ function generateLevel(n, mode) {
         bottom: Math.max(600, end.y + 180)
     };
 }
-
 
 function respawn() {
     const p = levelData.platforms[0];
@@ -1184,85 +1225,36 @@ function die(fell) {
 }
 function tick() {
     advanceParticles();
-    const wasGrounded=player.grounded;
+    const wasGrounded = player.grounded;
     const p = getCurrentProfile(), stats = p.stats;
     p.levelTime = levelTime += step;
     p.runTime += step;
     stats.timePlayed += step;
-    if(player.grounded)edgeGrace=.08;
-    else edgeGrace=Math.max(0,edgeGrace-step);
-    if ((jumpQueued || jumpBuffer>0) && (player.grounded || jumpBuffer>0 && edgeGrace>0)) {
-        jumpBuffer=edgeGrace=0;
-        burst(player.x+17,player.y+33,"#ffdec1",6);cue('jump');
-        player.vy = -790; // Сбалансировано под усиленную гравитацию (высота прыжка прежняя)
+    
+    if(player.grounded) edgeGrace = .08;
+    else edgeGrace = Math.max(0, edgeGrace - step);
+    
+    if ((jumpQueued || jumpBuffer > 0) && (player.grounded || jumpBuffer > 0 && edgeGrace > 0)) {
+        jumpBuffer = edgeGrace = 0;
+        burst(player.x + 17, player.y + 33, "#ffdec1", 6);
+        cue('jump');
+        player.vy = -790; // Высота прыжка
         if (++stats.totalJumps >= 100) unlockAchievement('jumper');
     }
     jumpQueued = false;
-    jumpBuffer=Math.max(0,jumpBuffer-step);
-
-    // Движение платформ-облаков
-    // Тёплые потоки воздуха
-    if (levelData.winds) {
-        for (const w of levelData.winds) {
-            ctx.fillStyle = 'rgba(255, 240, 216, 0.12)';
-            ctx.fillRect(w.x, w.y, w.w, w.h);
-            for (let i = 0; i < 6 && settings.motion; i++) {
-                const wy = w.y + w.h - ((t * 140 + i * 32) % w.h);
-                const wx = w.x + 8 + ((i * 19) % (w.w - 16));
-                box(wx, wy, 2, 12, 'rgba(255, 232, 199, 0.65)');
-            }
-        }
-    }
-
-    for (const b of levelData.platforms) {
-        if(b.x+b.w<cameraX || b.x>cameraX+canvas.width/Number(settings.zoom) ||
-            b.y+35<cameraY || b.y>cameraY+canvas.height/Number(settings.zoom))continue;
-        
-        if (b.type === 'ice') {
-            // Ледяная крыша с голубой ледяной коркой и бликами
-            Rooftops.roof(ctx,b.x,b.y,b.w,b.h);
-            box(b.x, b.y, b.w, 6, '#7ce0ff');
-            box(b.x, b.y, b.w, 2, '#e6fbff');
-            for (let ix = b.x + 12; ix < b.x + b.w - 16; ix += 28) {
-                box(ix, b.y + 6, 8, 3, '#9beeff');
-                box(ix + 2, b.y + 9, 4, 2, '#9beeff');
-            }
-        } else if (b.type === 'moving') {
-            // Движущаяся платформа-облако
-            box(b.x + 6, b.y, b.w - 12, b.h - 4, '#fff4e4');
-            box(b.x, b.y + 4, b.w, b.h - 8, '#fff4e4');
-            box(b.x + 4, b.y + b.h - 6, b.w - 8, 5, '#cbb6d6');
-            box(b.x + 12, b.y - 3, Math.min(28, b.w * 0.3), 4, '#fff9ef');
-        } else {
-            Rooftops.roof(ctx,b.x,b.y,b.w,b.h);
-            for (const dx of [12,b.w-21]) {
-                box(b.x+dx,b.y+b.h,9,5,'#604455');box(b.x+dx+2,b.y+b.h+5,5,4,'#49394e');
-            }
-        }
-    }
-
-    // Пружинки-батуты
-    if (levelData.springs) {
-        for (const sp of levelData.springs) {
-            const lift = sp.bounce > 0 ? -5 : 0;
-            box(sp.x + 4, sp.y + 4 + lift, sp.w - 8, 6 - lift, '#ffe2a6');
-            box(sp.x, sp.y + lift, sp.w, 4, '#ff767f');
-            box(sp.x + 2, sp.y + lift, sp.w - 4, 2, '#ffd1c2');
-        }
-    }
-
+    jumpBuffer = Math.max(0, jumpBuffer - step);
 
     // Управление с инерцией на льду
     const right = held.has('ArrowRight') || held.has('KeyD');
     const left = held.has('ArrowLeft') || held.has('KeyA');
     const targetVx = (right - left) * (player.onIce ? 460 : 365);
     const accel = player.onIce ? 4.5 : 28;
+    
     player.vx = (Number.isFinite(player.vx) ? player.vx : 0) + (targetVx - (Number.isFinite(player.vx) ? player.vx : 0)) * Math.min(1, accel * step);
     if (Math.abs(player.vx) < 2 && !right && !left) player.vx = 0;
     player.x = clamp(player.x + player.vx * step, 0, levelData.width - player.w);
 
-
-    // Тёплые потоки воздуха (плавный подъём и парение)
+    // Тёплые потоки воздуха (физика подъёма)
     if (levelData.winds) {
         for (const w of levelData.winds) {
             if (overlaps(player, w)) {
@@ -1272,16 +1264,17 @@ function tick() {
         }
     }
 
-    const oldBottom = player.y+player.h;
-    player.vy += 2250*step; // Усиленная гравитация — кот падает ощутимо быстрее!
-    player.y += player.vy*step;
+    const oldBottom = player.y + player.h;
+    player.vy += 2250 * step; // Гравитация
+    player.y += player.vy * step;
     player.grounded = false;
     player.onIce = false;
 
+    // Коллизии с платформами
     for (const b of levelData.platforms) {
-        if (player.vy >= 0 && oldBottom <= b.y+4 && player.y+player.h >= b.y &&
-            player.x+player.w > b.x && player.x < b.x+b.w) {
-            player.y = b.y-player.h;
+        if (player.vy >= 0 && oldBottom <= b.y + 4 && player.y + player.h >= b.y &&
+            player.x + player.w > b.x && player.x < b.x + b.w) {
+            player.y = b.y - player.h;
             player.vy = 0;
             player.grounded = true;
             player.onIce = (b.type === 'ice');
@@ -1292,7 +1285,7 @@ function tick() {
         }
     }
 
-    // Пружинки-батуты
+    // Коллизии с пружинками
     if (levelData.springs) {
         for (const sp of levelData.springs) {
             if (sp.bounce > 0) sp.bounce = Math.max(0, sp.bounce - step);
@@ -1308,31 +1301,39 @@ function tick() {
 
     if(!wasGrounded && player.grounded){cue('land');burst(player.x+17,player.y+34,"#edc7af",5);}
     if (player.y > levelData.bottom) return die(true);
+    
+    // Коллизии с шипами и злыми котиками
     for (const h of levelData.hazards) {
         if (h.dead) continue;
-        if (h.type !== 'spike') h.x = h.origin+Math.sin(levelTime*2)*34;
-        if (!overlaps(player,h)) continue;
-        if (h.type === 'cat' && player.vy > 0 && oldBottom <= h.y+3) {
+        if (h.type !== 'spike') h.x = h.origin + Math.sin(levelTime * 2) * 34;
+        if (!overlaps(player, h)) continue;
+        if (h.type === 'cat' && player.vy > 0 && oldBottom <= h.y + 3) {
             h.dead = true;
             player.vy = -520;
             unlockAchievement('cat_fighter');
         } else return die(false);
     }
+
+    // Сбор ключей
     for (const k of levelData.keys) {
-        const fetched=equippedPet==='fox' && Math.hypot(player.x+17-k.x-12,player.y+17-k.y-14)<=64;
-        if (k.taken || !(overlaps(player,k)||fetched)) continue;
-        burst(k.x+12,k.y+12,keyColors[k.color],16);cue('key');
+        const fetched = equippedPet === 'fox' && Math.hypot(player.x + 17 - k.x - 12, player.y + 17 - k.y - 14) <= 64;
+        if (k.taken || !(overlaps(player, k) || fetched)) continue;
+        burst(k.x + 12, k.y + 12, keyColors[k.color], 16);
+        cue('key');
         k.taken = true;
-        if(levelData.keys.every(key=>key.taken)){cue('gate');speakLine('gate');}
+        if(levelData.keys.every(key => key.taken)){cue('gate');speakLine('gate');}
         (p.takenKeys ||= []).push(k.color);
         if (++stats.keysCollected >= 15) unlockAchievement('collector');
         saveProfiles();
         syncHUD();
     }
+
+    // Сбор рыбок
     for (const f of levelData.fishes) {
-        const near = equippedPet === 'hamster' && Math.hypot(player.x-f.x,player.y-f.y)<95;
-        if (f.taken || !(near || overlaps(player,f))) continue;
-        burst(f.x+12,f.y+12,"#ffdf82",9);cue('fish');
+        const near = equippedPet === 'hamster' && Math.hypot(player.x - f.x, player.y - f.y) < 95;
+        if (f.taken || !(near || overlaps(player, f))) continue;
+        burst(f.x + 12, f.y + 12, "#ffdf82", 9);
+        cue('fish');
         f.taken = true;
         (p.takenFish ||= []).push(f.id);
         fishCount++;
@@ -1340,13 +1341,17 @@ function tick() {
         saveProfiles();
         syncHUD();
     }
-    if (overlaps(player,levelData.gate) && levelData.keys.every(k=>k.taken)) finishLevel();
-    if(equippedPet!=='none'){
-        if(right!==left)petState.left=left;
-        const targetX=clamp(player.x+17+(petState.left?32:-32),12,levelData.width-12);
-        const targetY=player.y+(flyingPet(equippedPet)?0:25);
-        petState.x+=(targetX-petState.x)*step*8;
-        petState.y+=(targetY-petState.y)*step*10;
+
+    // Проверка ворот
+    if (overlaps(player, levelData.gate) && levelData.keys.every(k => k.taken)) finishLevel();
+    
+    // Логика питомцев
+    if(equippedPet !== 'none') {
+        if(right !== left) petState.left = left;
+        const targetX = clamp(player.x + 17 + (petState.left ? 32 : -32), 12, levelData.width - 12);
+        const targetY = player.y + (flyingPet(equippedPet) ? 0 : 25);
+        petState.x += (targetX - petState.x) * step * 8;
+        petState.y += (targetY - petState.y) * step * 10;
     }
     updateCamera();
 }
