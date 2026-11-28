@@ -1257,9 +1257,10 @@ function tick() {
     const left = held.has('ArrowLeft') || held.has('KeyA');
     const targetVx = (right - left) * (player.onIce ? 460 : 365);
     const accel = player.onIce ? 4.5 : 28;
-    player.vx += (targetVx - player.vx) * Math.min(1, accel * step);
+    player.vx = (Number.isFinite(player.vx) ? player.vx : 0) + (targetVx - (Number.isFinite(player.vx) ? player.vx : 0)) * Math.min(1, accel * step);
     if (Math.abs(player.vx) < 2 && !right && !left) player.vx = 0;
     player.x = clamp(player.x + player.vx * step, 0, levelData.width - player.w);
+
 
     // Тёплые потоки воздуха (плавный подъём и парение)
     if (levelData.winds) {
