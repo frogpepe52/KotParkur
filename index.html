@@ -6,95 +6,181 @@
     <title>Котик Паркур: Ultimate Edition</title>
     <style>
         :root{color-scheme:dark;--night:#201e32;--panel:#353048;--edge:#5e536b;--cream:#fff0d8;--peach:#ffad90;--gold:#ffe2a6;font-family:"Nunito","Trebuchet MS",Arial,sans-serif;color:var(--cream)}
-        *{box-sizing:border-box}body{margin:0;background:#191828;min-height:100dvh;display:grid;place-items:center;overflow:hidden}
-        .screen,#cutscene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow:auto;padding:clamp(16px,4vh,42px) 18px;background:radial-gradient(ellipse at 72% 20%,#433247 0,transparent 52%),linear-gradient(150deg,#252238,#1d1b2c);z-index:10}
-        h1,h2,h3,h4,h5,p{margin:0}h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.045em;margin-bottom:20px}button{font:inherit;cursor:pointer;color:inherit}
-        button:focus-visible{outline:3px solid #ffe5ac;outline-offset:4px}.btn,.nav-tile,#pause-btn,#touch-controls button{border:1px solid var(--edge);border-bottom-width:3px;background:var(--panel);border-radius:10px;padding:11px 20px;font-weight:800;transition:background .15s,transform .15s}.btn:hover,.nav-tile:hover,#pause-btn:hover{background:#504056;transform:translateY(-2px)}button:active{transform:translateY(1px)}.btn{margin:4px}.btn-small{font-size:15px}
+        *{box-sizing:border-box}body{margin:0;background:#191828;min-height:100dvh;display:flex;justify-content:center;align-items:center;overflow:hidden}
         
-        #main-menu{background:radial-gradient(ellipse at 76% 45%,#453349,transparent 60%),#211e30}
-        .menu-layout{width:min(1120px,100%);margin:auto;display:grid;grid-template-columns:minmax(250px,.85fr) minmax(0,1.65fr);gap:clamp(20px,4vw,60px);align-items:center;padding:30px 0}
-        .menu-intro{padding:6px 0}.menu-intro h1{font:900 clamp(58px,6.8vw,100px)/.88 "Arial Black","Trebuchet MS",sans-serif;letter-spacing:-.078em;color:var(--cream);margin-bottom:32px}.menu-intro h1 span{display:block;color:var(--peach)}
-        .menu-intro .btn{display:flex;justify-content:space-between;align-items:center;width:min(300px,100%);margin:10px 0;padding:14px 20px;font-size:17px}.btn.primary{background:#ffba98;color:#342537;border-color:#ffcfaa;border-bottom-color:#bb756b}.btn.primary:hover{background:#ffd0ac}
-        .cover-frame{position:relative;overflow:hidden;border:2px solid #8b7381;border-bottom:5px solid #665467;border-radius:16px;box-shadow:0 18px 46px #1713217a;line-height:0;background:#886686}.cover-frame canvas{width:100%;aspect-ratio:5/3;image-rendering:pixelated}
-        .menu-links{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-top:20px;border-top:1px solid #544757}.nav-tile{display:flex;align-items:center;gap:12px;text-align:left;padding:15px 14px;background:#302b40;font-size:15px}.nav-tile i{font-style:normal;color:var(--peach);font-size:22px;min-width:24px;text-align:center}
+        /* Экраны */
+        .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;padding:20px;background:radial-gradient(ellipse at 72% 20%,#433247 0,transparent 52%),linear-gradient(150deg,#252238,#1d1b2c);z-index:10}
+        .screen.active{display:flex}
+        h1,h2,h3,h4,h5,p{margin:0} h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.045em;margin-bottom:20px;text-align:center;color:var(--cream)}
+        button{font:inherit;cursor:pointer;color:inherit;border:none;background:none}
         
-        #game-container{position:relative;display:none;line-height:1}#gameCanvas{display:block;image-rendering:pixelated}#ui,#timer-ui,#pause-btn{position:absolute;z-index:2}
-        #ui,#timer-ui{top:10px;background:#292438ed;border:1px solid #9e8794;border-radius:10px;color:var(--cream);padding:8px 12px;font-size:15px;font-weight:800;pointer-events:none}#ui{left:10px}#timer-ui{right:66px;font-variant-numeric:tabular-nums}
+        /* Кнопки */
+        .btn{border:1px solid var(--edge);border-bottom-width:3px;background:var(--panel);border-radius:10px;padding:11px 20px;font-weight:800;transition:background .15s,transform .15s;margin:5px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+        .btn:hover{background:#504056;transform:translateY(-2px)}
+        .btn:active{transform:translateY(1px)}
+        .btn.primary{background:#ffba98;color:#342537;border-color:#ffcfaa;border-bottom-color:#bb756b}
+        .btn.primary:hover{background:#ffd0ac}
+        .btn-small{font-size:15px;padding:8px 15px}
+        .btn-danger{background:#a33b3b;color:#fff;border-color:#802c2c;border-bottom-color:#591b1b}
+        .btn-danger:hover{background:#c44949}
+        
+        /* Главное меню */
+        #main-menu{background:radial-gradient(ellipse at 76% 45%,#453349,transparent 60%),#211e30; padding:0;}
+        .menu-layout{width:min(1100px,100%);display:flex;flex-direction:column;gap:20px;padding:20px;height:100%;max-height:800px;}
+        .menu-top{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1;min-height:0;}
+        .menu-info{display:flex;flex-direction:column;justify-content:center;gap:15px;}
+        .menu-info h1{font:900 clamp(48px,6vw,90px)/.88 "Arial Black","Trebuchet MS",sans-serif;letter-spacing:-.078em;color:var(--cream);text-shadow:0 4px #392e49}
+        .menu-info h1 span{display:block;color:var(--peach)}
+        .menu-actions{display:flex;flex-direction:column;gap:10px;width:min(300px,100%)}
+        .menu-actions .btn{width:100%;margin:0;padding:15px;justify-content:space-between;font-size:18px}
+        
+        .cover-frame{position:relative;overflow:hidden;border:2px solid #8b7381;border-bottom:5px solid #665467;border-radius:16px;box-shadow:0 18px 46px #1713217a;background:#886686;height:100%;display:flex;align-items:center}
+        .cover-frame canvas{width:100%;height:auto;aspect-ratio:5/3;object-fit:cover;image-rendering:pixelated;border-radius:12px}
+        
+        .menu-links{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding-top:20px;border-top:1px solid #544757}
+        .nav-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:15px 10px;background:#302b40;border:1px solid var(--edge);border-radius:10px;transition:background .15s;font-weight:bold}
+        .nav-tile:hover{background:#423b56}
+        .nav-tile span{font-size:14px;line-height:1.2}
+        
+        /* Экран выбора режима */
+        .mode-list{display:grid;grid-template-columns:1fr;gap:10px;width:min(500px,100%)}
+        .mode-btn{width:100%;text-align:left;padding:15px 20px;display:flex;flex-direction:column;border:1px solid var(--edge);border-bottom-width:4px;background:var(--panel);border-radius:10px;cursor:pointer;transition:transform .1s}
+        .mode-btn:hover{transform:translateY(-2px);background:#504056}
+        .mode-btn strong{font-size:18px;color:var(--gold);margin-bottom:4px}
+        .mode-btn small{font-size:13px;color:#ccc;line-height:1.3}
+        
+        /* Списки в меню */
+        .list-container{width:min(600px,100%);max-height:60vh;overflow-y:auto;background:#211d30;border-radius:12px;border:1px solid #40364b;padding:15px;margin-bottom:20px}
+        .card{display:flex;justify-content:space-between;align-items:center;background:#302a40;border:1px solid #504458;border-radius:10px;padding:15px;margin-bottom:10px;gap:15px}
+        .card.unlocked{border-color:#98745f}
+        .card-info{display:flex;align-items:center;gap:15px}
+        .card-icon{font-size:30px;filter:grayscale(100%);opacity:0.6}
+        .card.unlocked .card-icon{filter:none;opacity:1}
+        .card h4{font-size:16px;margin-bottom:4px;color:var(--cream)}
+        .card p{font-size:13px;color:#d6c7ce;line-height:1.4}
+        
+        /* Игра */
+        #game-container{position:relative;display:none;line-height:1;z-index:20}
+        #gameCanvas{display:block;image-rendering:pixelated;background:#111}
+        #ui,#timer-ui,#pause-btn{position:absolute;z-index:2}
+        #ui,#timer-ui{top:10px;background:#292438ed;border:1px solid #9e8794;border-radius:10px;color:var(--cream);padding:8px 12px;font-size:15px;font-weight:800;pointer-events:none}
+        #ui{left:10px}#timer-ui{right:66px;font-variant-numeric:tabular-nums}
         #key-status{display:flex;gap:5px;margin-top:6px}.key-slot{border:1px solid #847487;border-radius:3px;width:14px;height:7px;background:#534858;font-size:0}.key-slot.active{background:var(--key);border-color:white}#key-red{--key:#ff767f}#key-green{--key:#6dedab}#key-blue{--key:#80bfff}
-        #pause-btn{top:10px;right:10px;padding:7px 12px}#pause-screen{display:none;background:#211d30e8}
+        #pause-btn{top:10px;right:10px;padding:7px 12px;position:absolute;background:var(--panel);border:1px solid var(--edge);border-radius:8px;font-weight:bold}
         
-        #toast-container{position:fixed;top:12px;right:12px;z-index:30;pointer-events:none;display:grid;gap:6px}.toast{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#31283e;border:1px solid #9c7c79;border-radius:10px;opacity:0;transform:translateX(15px);transition:.22s}.toast.show{opacity:1;transform:none}.toast-icon{font-size:22px}.toast-text h5{color:var(--gold);font-size:14px}.toast-text p{color:#e5d4dc;font-size:13px}
-        
-        .ach-card,.stats-box{background:#302a40;border:1px solid #504458;border-radius:12px;padding:16px;margin:0 0 9px}.ach-card{display:flex;align-items:center;gap:15px}.ach-card.unlocked{border-color:#98745f}.ach-icon{font-size:28px;opacity:.6}.unlocked .ach-icon{opacity:1}.ach-info p,.stats-box p,#pause-screen p{color:#d6c7ce;line-height:1.5;font-size:15px}.ach-info h4{margin-bottom:3px}#ach-list{max-width:620px}
-        .skin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.skin-card{background:linear-gradient(145deg,#51445b,#302c43);border:1px solid #6c596d;border-radius:12px;display:grid;place-items:center;align-content:end;gap:7px;padding:12px 6px;text-align:center}.skin-card.selected{border:2px solid #f8c49a}.skin-card canvas{image-rendering:pixelated;width:60px;height:58px}
-        
-        .mode-btn { width: 100%; max-width: 400px; text-align: left; padding: 15px 20px; margin-bottom: 10px; display: flex; flex-direction: column; }
-        .mode-btn strong { font-size: 18px; color: var(--gold); }
-        .mode-btn small { font-size: 13px; color: #ccc; margin-top: 4px; }
-        
-        #cutscene{display:none;background:radial-gradient(circle,#65506c,#201e32 75%)}#cutscene-text{font-size:clamp(26px,5vw,60px);font-weight:900;color:var(--gold);text-align:center;margin-bottom:22px;line-height:1.4}
+        /* Уведомления */
+        #toast-container{position:fixed;top:20px;right:20px;z-index:30;pointer-events:none;display:flex;flex-direction:column;gap:10px}
+        .toast{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#31283e;border:1px solid #9c7c79;border-radius:10px;opacity:0;transform:translateX(20px);transition:all .3s;box-shadow:0 5px 15px rgba(0,0,0,0.5)}
+        .toast.show{opacity:1;transform:translateX(0)}
+        .toast-icon{font-size:24px}
+        .toast-text h5{color:var(--gold);font-size:15px;margin-bottom:2px}
+        .toast-text p{color:#e5d4dc;font-size:13px}
 
-        @media(max-width:750px){.menu-layout{grid-template-columns:1fr}.menu-links{grid-template-columns:1fr 1fr}.menu-intro{width:100%;padding:18px}.menu-intro h1{margin:0;font-size:clamp(46px,11vw,70px)}.launch-actions{display:flex;gap:8px;width:100%}.menu-intro .btn{font-size:14px;padding:10px 12px}}
+        /* Катсцена */
+        #cutscene{display:none;position:fixed;inset:0;background:radial-gradient(circle,#65506c,#201e32 75%);z-index:40;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}
+        #cutscene-text{font-size:clamp(26px,5vw,60px);font-weight:900;color:var(--gold);margin-bottom:30px;line-height:1.4;text-shadow:0 0 20px rgba(255,200,100,0.4)}
+
+        /* Скроллбар */
+        ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#1a1523;border-radius:4px}::-webkit-scrollbar-thumb{background:#5e536b;border-radius:4px}
+
+        @media(max-width:800px){
+            .menu-top{grid-template-columns:1fr}
+            .cover-frame{display:none} /* Скрываем арт на мобилках, чтобы влезли кнопки */
+            .menu-links{grid-template-columns:repeat(2,1fr)}
+            .nav-tile:last-child{grid-column:1/-1}
+        }
     </style>
 </head>
 <body>
 
     <div id="toast-container"></div>
 
-    <div id="main-menu" class="screen">
-        <main class="menu-layout">
-            <header class="menu-tools" style="grid-column:1/-1;display:flex;justify-content:flex-end;padding-bottom:20px;">
-                <span class="menu-wallet" style="margin-right:15px;color:var(--gold);font-weight:900;">🐟 <b id="menu-fish">0</b></span>
-                <button class="btn" onclick="showSettings()">⚙️ Настройки</button>
-            </header>
-            <section class="launch-panel" style="position:relative;border:2px solid #826a80;border-radius:20px;overflow:hidden;">
-                <div class="cover-frame"><canvas id="cover-art" width="1000" height="600" role="img"></canvas></div>
-                <div class="menu-intro" style="position:absolute;top:0;left:0;padding:30px;">
-                    <h1 style="text-shadow: 0 4px #392e49;">Котик <span>Паркур</span></h1>
-                    <div class="launch-actions" style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
-                        <button class="btn primary" onclick="showSaveSelect('new')">Новая игра <b>▶</b></button>
-                        <button class="btn" onclick="showSaveSelect('load')">Продолжить <b>↗</b></button>
+    <!-- ГЛАВНОЕ МЕНЮ -->
+    <div id="main-menu" class="screen active">
+        <div class="menu-layout">
+            <div class="menu-top">
+                <div class="menu-info">
+                    <h1>Котик <span>Паркур</span></h1>
+                    <div class="menu-actions">
+                        <button class="btn primary" onclick="startNewGame()">Новая игра <b>▶</b></button>
+                        <button class="btn" onclick="continueGame()">Продолжить <b>↗</b></button>
                     </div>
+                    <div style="color:var(--gold);font-weight:bold;margin-top:10px;">🐟 Золотых рыбок: <span id="menu-fish">0</span></div>
                 </div>
-            </section>
-            <nav class="menu-links" aria-label="Коллекция и прогресс">
-                <button class="nav-tile" onclick="showPetsMenu()"><span>Питомник<small id="menu-pets"></small></span></button>
-                <button class="nav-tile" onclick="showSkins()"><span>Скины<small id="menu-skin"></small></span></button>
-                <button class="nav-tile" onclick="showWardrobeMenu()"><span>Гардероб<small id="menu-items"></small></span></button>
-                <button class="nav-tile" onclick="showAchievementsMenu()"><span>Достижения<small id="menu-ach"></small></span></button>
-                <button class="nav-tile" style="grid-column:1/-1" onclick="showStatsMenu()"><span>Статистика<small id="menu-runs"></small></span></button>
-            </nav>
-        </main>
+                <div class="cover-frame">
+                    <canvas id="cover-art" width="1000" height="600"></canvas>
+                </div>
+            </div>
+            <div class="menu-links">
+                <button class="nav-tile" onclick="showPetsMenu()"><span>🐾 Питомник</span></button>
+                <button class="nav-tile" onclick="showSkinsMenu()"><span>🎨 Скины</span></button>
+                <button class="nav-tile" onclick="showWardrobeMenu()"><span>🎩 Гардероб</span></button>
+                <button class="nav-tile" onclick="showAchievementsMenu()"><span>🏆 Достижения</span></button>
+                <button class="nav-tile" onclick="showStatsMenu()"><span>📊 Статистика</span></button>
+            </div>
+        </div>
     </div>
 
-    <div id="mode-screen" class="screen" style="display:none;">
+    <!-- ЭКРАН ВЫБОРА РЕЖИМА -->
+    <div id="mode-screen" class="screen">
         <h2>Выберите режим</h2>
-        <button class="btn mode-btn" onclick="startGame('normal')"><strong>Обычный (100 уровней)</strong><small>Классический паркур с 3 ключами</small></button>
-        <button class="btn mode-btn" onclick="startGame('adventure')"><strong>Приключение (Спуск) 🗺️</strong><small>Враги, лазеры, порталы, ящики, ветер</small></button>
-        <button class="btn mode-btn" onclick="startGame('challenge')"><strong>Челлендж (Вертикальный) 👻</strong><small>Подъем вверх по призрачным платформам</small></button>
-        <button class="btn mode-btn" onclick="startGame('endless')"><strong>Бесконечный 🌌</strong><small>Уровни генерируются до бесконечности</small></button>
-        <button class="btn mode-btn" onclick="startGame('endless_hardcore')"><strong>Бесконечный Хардкор 🔥</strong><small>Смерть = рестарт с 1 уровня</small></button>
-        <button class="btn" style="margin-top:20px;" onclick="backToMain()">Назад</button>
+        <div class="mode-list">
+            <button class="mode-btn" onclick="startGame('normal')"><strong>Обычный (100 уровней)</strong><small>Классический паркур с 3 ключами</small></button>
+            <button class="mode-btn" onclick="startGame('adventure')"><strong>Приключение (Спуск) 🗺️</strong><small>Враги, лазеры, порталы, ящики, ветер</small></button>
+            <button class="mode-btn" onclick="startGame('challenge')"><strong>Челлендж (Вертикальный) 👻</strong><small>Подъем вверх по призрачным платформам</small></button>
+            <button class="mode-btn" onclick="startGame('endless')"><strong>Бесконечный 🌌</strong><small>Уровни генерируются до бесконечности</small></button>
+            <button class="mode-btn" onclick="startGame('endless_hardcore')"><strong>Бесконечный Хардкор 🔥</strong><small>Смерть = рестарт с 1 уровня</small></button>
+            <button class="btn" style="margin-top:20px;" onclick="showScreen('main-menu')">Назад</button>
+        </div>
     </div>
 
-    <div id="wardrobe-screen" class="screen" style="display:none;">
+    <!-- ЭКРАН ГАРДЕРОБА -->
+    <div id="wardrobe-screen" class="screen">
         <h2>Гардероб Котика 🐾</h2>
-        <p style="color:var(--gold); font-size:22px; margin-top:0;">Золотых рыбок: <span id="wardrobe-fish-count">0</span> 🐟</p>
-        <div class="scroll-area" id="wardrobe-list" style="width: 100%; max-width: 600px; max-height: 55vh; overflow-y: auto;"></div>
-        <button class="btn" style="margin-top: 20px;" onclick="backToMain()">Назад</button>
+        <p style="color:var(--gold); font-size:20px; margin-bottom:15px;">Золотых рыбок: <span id="wardrobe-fish-count">0</span> 🐟</p>
+        <div class="list-container" id="wardrobe-list"></div>
+        <button class="btn" onclick="showScreen('main-menu')">Назад</button>
     </div>
 
+    <!-- ЭКРАН ПИТОМНИКА -->
+    <div id="pets-screen" class="screen">
+        <h2>Питомник 🐾</h2>
+        <p style="color:var(--gold); font-size:20px; margin-bottom:15px;">Золотых рыбок: <span id="pets-fish-count">0</span> 🐟</p>
+        <div class="list-container" id="pets-list"></div>
+        <button class="btn" onclick="showScreen('main-menu')">Назад</button>
+    </div>
+
+    <!-- ЭКРАН СКИНОВ -->
+    <div id="skins-screen" class="screen">
+        <h2>Скины Котика 🎨</h2>
+        <p style="color:var(--gold); font-size:20px; margin-bottom:15px;">Золотых рыбок: <span id="skins-fish-count">0</span> 🐟</p>
+        <div class="list-container" id="skins-list"></div>
+        <button class="btn" onclick="showScreen('main-menu')">Назад</button>
+    </div>
+
+    <!-- ЭКРАН ДОСТИЖЕНИЙ -->
+    <div id="achievements-screen" class="screen">
+        <h2>Достижения 🏆</h2>
+        <div class="list-container" id="ach-list"></div>
+        <button class="btn" onclick="showScreen('main-menu')">Назад</button>
+    </div>
+
+    <!-- ЭКРАН СТАТИСТИКИ -->
+    <div id="stats-screen" class="screen">
+        <h2>Статистика 📊</h2>
+        <div class="list-container" id="stats-list"></div>
+        <button class="btn" onclick="showScreen('main-menu')">Назад</button>
+    </div>
+
+    <!-- ЭКРАН ПАУЗЫ -->
     <div id="pause-screen" class="screen">
-        <h2>Пауза</h2><p>Собери ключи и доберись до ворот.</p><p class="keyboard-help">A/D или ← → — бег · W/Пробел/↑ — прыжок · E — взаимодействие</p>
-        <button class="btn" onclick="resumeGame()">Продолжить</button>
-        <button class="btn" onclick="exitToMenu()">Выйти в меню</button>
+        <h2>Пауза</h2>
+        <p style="margin-bottom:20px;color:#ccc;text-align:center;">Собери ключи и доберись до ворот.<br><br>A/D или ← → — бег<br>W/Пробел/↑ — прыжок<br>E — взаимодействие</p>
+        <button class="btn primary" onclick="resumeGame()">Продолжить</button>
+        <button class="btn" onclick="exitToMenu()" style="margin-top:10px;">Выйти в меню</button>
     </div>
 
-    <div id="cutscene">
-        <div id="cutscene-text">Ты самая лучшая,<br>и я невероятно сильно<br>люблю тебя, милая❤</div>
-        <button class="btn" onclick="closeCutscene()" style="margin-top:30px;">В главное меню</button>
-    </div>
-
+    <!-- ИГРОВОЙ КОНТЕЙНЕР -->
     <div id="game-container">
         <div id="ui">
             Уровень: <span id="level-display">1</span> / <span id="max-level-display">100</span>
@@ -111,7 +197,13 @@
         <canvas id="gameCanvas"></canvas>
     </div>
 
-<!-- Обязательный блок для успешной сборки на GitHub, сам звук отключен -->
+    <!-- КАТСЦЕНА -->
+    <div id="cutscene">
+        <div id="cutscene-text">Ты самая лучшая,<br>и я невероятно сильно<br>люблю тебя, милая❤</div>
+        <button class="btn primary" onclick="closeCutscene()" style="margin-top:30px;padding:15px 30px;font-size:20px;">В главное меню</button>
+    </div>
+
+<!-- Обязательный блок для GitHub Actions -->
 <script type="application/json" id="voice-clips">
 {
   "dummy": "none"
@@ -129,7 +221,6 @@ const BASE_HEIGHT = 600;
 canvas.width = BASE_WIDTH;
 canvas.height = BASE_HEIGHT;
 
-const settings = { motion: true, zoom: '1.25' };
 const vault = {
     getItem(key){return localStorage.getItem(key);},
     setItem(key,value){localStorage.setItem(key,value);}
@@ -163,8 +254,6 @@ const wardrobeItems = [
 
 let ownedPets = JSON.parse(vault.getItem('catOwnedPets')) || ['bunnyPet'];
 let equippedPet = vault.getItem('catEquippedPet') || 'bunnyPet';
-let petFallSaveUsed = false;
-
 const petItems = [
     { id: 'none',    icon: '🚫', name: 'Без питомца',     price: 0,  desc: 'Котик идёт сам' },
     { id: 'bunnyPet',icon: '🐇', name: 'Зайка Ириска',    price: 0,  desc: 'Прыгает следом и шевелит ушами.' },
@@ -188,9 +277,7 @@ const achievementsData = [
     { id: 'jumper', icon: '🐱', title: 'Альпинист', desc: 'Совершите 100 прыжков' },
     { id: 'collector', icon: '🔑', title: 'Коллекционер', desc: 'Соберите 15 ключей за всё время' },
     { id: 'perfect_run', icon: '🌟', title: 'Идеальный забег', desc: 'Пройдите уровень, не умерев на нём ни разу' },
-    { id: 'night_owl', icon: '🌙', title: 'Ночной котик', desc: 'Запустите игру после полуночи' },
-    { id: 'adventurer', icon: '🗺️', title: 'Путешественник', desc: 'Пройдите 1-й уровень в режиме Приключение' },
-    { id: 'cat_fighter', icon: '⚔️', title: 'Кошачий боец', desc: 'Победите злого котика' }
+    { id: 'adventurer', icon: '🗺️', title: 'Путешественник', desc: 'Пройдите 1-й уровень в режиме Приключение' }
 ];
 let unlockedAchievements = JSON.parse(vault.getItem('catAchievements')) || [];
 
@@ -199,7 +286,7 @@ let currentProfileId = null;
 let gameMode = 'normal';
 
 // ==========================================
-// 2. ГРАФИКА ROOFTOPS (ИЗ 1-Й ВЕРСИИ)
+// 2. ОТРИСОВКА МЕНЮ (ROOFTOPS)
 // ==========================================
 const Rooftops = (() => {
     const palettes = [
@@ -302,6 +389,7 @@ const Rooftops = (() => {
     function fish(c,x,y){ box(c,x+4,y+4,6,3,'#ffcc00'); box(c,x+10,y+2,4,7,'#ffcc00'); box(c,x+2,y+3,2,2,'#fff'); }
     function poster(t=0){
         const c=document.getElementById('cover-art').getContext('2d');
+        if(!c) return;
         city(c,0);
         c.save(); c.scale(2,2);
         box(c,0,211,500,2,'#66566e');
@@ -340,1056 +428,55 @@ const Rooftops = (() => {
             box(c,bx-Math.floor(half*.46),by+row,Math.max(1,half*.75),1,'#f5b39b');
         }
         box(c,bx-3,by+14,1,4,'#816780');box(c,bx+2,by+14,1,4,'#816780');box(c,bx-3,by+18,6,3,'#875c6b');
-        const breath=settings.motion?Math.round(Math.sin(t*2)*1.5):0;
-        drawCat(c,255,141-breath,100,96+breath,false,collection.active,settings.motion && t%4.8>4.55);
+        drawCat(c,255,141,100,96,false,collection.active,false);
         c.restore();
     }
     return {city,roof,drawCat,fish,poster,box,sparkle};
 })();
 
-// Инициализация меню
-function refreshMenu(){
-    Rooftops.poster();
-    document.getElementById('menu-fish').textContent = fishCount;
-    document.getElementById('menu-skin').textContent = skins.find(s=>s.id===collection.active)?.name || 'Рыжик';
-    const count = petItems.filter(p=>p.id!=='none' && (p.price===0 || ownedPets.includes(p.id))).length;
-    document.getElementById('menu-pets').textContent = count + ' из ' + (petItems.length-1);
-    document.getElementById('menu-items').textContent = unlockedItems.filter(id=>id!=='none').length + ' из ' + (wardrobeItems.length-1);
-    document.getElementById('menu-ach').textContent = unlockedAchievements.length + ' из ' + achievementsData.length;
-    document.getElementById('menu-runs').textContent = 'Забегов: ' + profiles.length;
-}
-setInterval(() => { if(!document.hidden && document.getElementById('main-menu').style.display !== 'none') Rooftops.poster(performance.now()/1000); }, 100);
+// Анимация меню
+setInterval(() => { 
+    if(document.getElementById('main-menu').classList.contains('active')) {
+        Rooftops.poster(performance.now()/1000); 
+    }
+}, 100);
 
 // ==========================================
-// 3. ДВИЖОК УРОВНЕЙ (ГЕНЕРАЦИЯ ИЗ 2-Й ВЕРСИИ)
-// ==========================================
-let currentLevelNum = 1;
-let maxLevel = 100;
-let levelData = null;
-let cameraX = 0;
-let cameraY = 0;
-let gameState = 'MENU';
-let transitionTimer = 0;
-
-let levelTime = 0;
-let totalRunTime = 0;
-let lastFrameTime = 0;
-let levelDeaths = 0;
-let accumulator = 0;
-const step = 1 / 120;
-let frame = 0;
-
-const player = { x: 50, y: 400, w: 34, h: 34, vx: 0, vy: 0, grounded: false, onIce: false, hasShield: false, invulnTimer: 0 };
-const held = new Set();
-let jumpBuffer = 0, edgeGrace = 0, spawnProtect = 0;
-let facingLeft = false;
-
-const loveNotesForOlya = [
-    "Оля, ты проходишь это лучше любого про-геймера! 💖",
-    "Каждый уровень с тобой — любимое приключение 🐾",
-    "Ты моя самая умная и ловкая кошечка ✨",
-    "Нашла секретик! Обнимаю тебя крепко-крепко 💕",
-    "Оля, ты просто космос! Продолжай в том же духе 🌟"
-];
-
-const colors = ['red', 'green', 'blue'];
-
-function overlaps(a, b) { return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
-const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
-
-function generateLevel(levelNum, mode) {
-    let level = {
-        platforms: [], spikes: [], keys: [], enemies: [],
-        springs: [], notes: [], buttons: [], lasers: [],
-        windZones: [], portals: [], colorBarriers: [],
-        timedButtons: [], timedBridges: [], crates: [],
-        kittens: [], milks: [], fishes: [],
-        gate: { x: 0, y: 0, w: 60, h: 80, open: false },
-        width: 0, minY: 0, maxY: 600
-    };
-
-    if (mode === 'adventure') {
-        level.width = BASE_WIDTH;
-        const startY = 240;
-        level.platforms.push({ x: 320, y: startY, w: 360, h: 25, type: 'solid' });
-
-        let currentY = startY;
-        let lastCenterX = 500;
-        let floorPlatforms = [];
-        let floorsCount = 14 + Math.min(levelNum, 6);
-
-        for (let i = 0; i < floorsCount; i++) {
-            let stepY = 100 + Math.random() * 25;
-            currentY += stepY;
-            let pWidth = 175 + Math.random() * 175;
-            let dir = (lastCenterX > BASE_WIDTH / 2) ? -1 : 1;
-            if (Math.random() < 0.2) dir *= -1;
-            
-            let offset = 180 + Math.random() * 210;
-            let targetCenterX = lastCenterX + dir * offset;
-            let px = targetCenterX - pWidth / 2;
-
-            if (px < 40) px = 40 + Math.random() * 40;
-            if (px + pWidth > BASE_WIDTH - 40) px = BASE_WIDTH - 40 - pWidth - Math.random() * 40;
-
-            let platType = 'solid';
-            let moveProps = {};
-            let rType = Math.random();
-
-            if (i > 0 && i < floorsCount - 1) {
-                if (rType < 0.22) {
-                    platType = 'moving';
-                    let axis = Math.random() < 0.75 ? 'x' : 'y';
-                    moveProps = {
-                        axis: axis, startX: px, startY: currentY,
-                        range: axis === 'x' ? 85 : 30, speed: 1.5 + Math.random() * 0.7,
-                        dir: Math.random() < 0.5 ? 1 : -1, dx: 0, dy: 0
-                    };
-                } else if (rType < 0.42) {
-                    platType = 'ice';
-                }
-            }
-
-            let overlap = false;
-            for (let p of level.platforms) {
-                if (px < p.x + p.w - 10 && px + pWidth > p.x + 10 && currentY < p.y + p.h - 10 && currentY + 25 > p.y + 10) { overlap = true; break; }
-            }
-            if (overlap) { currentY -= stepY * 0.5; continue; }
-
-            let plat = { x: px, y: currentY, w: pWidth, h: 25, type: platType, ...moveProps };
-            level.platforms.push(plat);
-            floorPlatforms.push(plat);
-            lastCenterX = px + pWidth / 2;
-
-            if (Math.random() < 0.5) {
-                let sideW = 135 + Math.random() * 90;
-                let sideX = (px > 460) ? (40 + Math.random() * 50) : (BASE_WIDTH - 40 - sideW - Math.random() * 50);
-                if (sideX + sideW + 120 < px || px + pWidth + 120 < sideX) {
-                    let sidePlat = { x: sideX, y: currentY + (Math.random() * 14 - 7), w: sideW, h: 20, type: 'solid' };
-                    level.platforms.push(sidePlat);
-                    floorPlatforms.push(sidePlat);
-                }
-            }
-
-            if (levelNum > 1 && platType === 'solid' && level.enemies.length < 2 && Math.random() < 0.25 && pWidth > 220) {
-                level.enemies.push({ 
-                    x: px + 30, y: currentY - 30, w: 30, h: 30, 
-                    vx: 2, alive: true, minX: px + 5, maxX: px + pWidth - 35 
-                });
-            }
-
-            if (platType === 'solid' && Math.random() < 0.25 && pWidth > 200) {
-                level.platforms.push({ 
-                    x: px + pWidth * 0.25, y: currentY - 40, w: 40, h: 40, 
-                    type: 'pushable', vy: 0, grounded: false 
-                });
-            }
-
-            if (platType === 'solid' && Math.random() < 0.22 && pWidth > 160) {
-                level.springs.push({
-                    x: px + pWidth - 45, y: currentY - 12, w: 30, h: 12, bounceAnim: 0
-                });
-            }
-
-            if (platType === 'solid' && Math.random() < 0.22 && pWidth > 170) {
-                level.crates.push({
-                    x: px + pWidth * 0.5 - 18, y: currentY - 36, w: 36, h: 36,
-                    broken: false, loot: Math.random() < 0.5 ? 'fish' : 'milk'
-                });
-            }
-        }
-
-        let solidFloors = floorPlatforms.filter(p => p.type === 'solid');
-        if (solidFloors.length < 4) solidFloors = floorPlatforms;
-
-        let stepIndex = Math.max(1, Math.floor(solidFloors.length / 4));
-        for (let i = 0; i < colors.length; i++) {
-            let idx = Math.min(solidFloors.length - 1, (i + 1) * stepIndex);
-            let targetPlat = solidFloors[idx];
-            level.keys.push({
-                x: targetPlat.x + targetPlat.w * 0.65 - 15,
-                y: targetPlat.y - 45,
-                w: 30, h: 30, color: colors[i], collected: false
-            });
-        }
-
-        if (solidFloors.length >= 6) {
-            let bPlat = solidFloors[Math.floor(solidFloors.length * 0.6)];
-            level.colorBarriers.push({
-                x: bPlat.x + bPlat.w / 2 - 10,
-                y: bPlat.y - 95,
-                w: 20, h: 95,
-                color: 'red', open: false
-            });
-        }
-
-        let windX = (Math.random() < 0.5) ? 60 : BASE_WIDTH - 130;
-        let windY = startY + 260;
-        level.windZones.push({
-            x: windX, y: windY, w: 70, h: 320,
-            particles: Array.from({ length: 12 }, () => ({
-                x: windX + Math.random() * 70,
-                y: windY + Math.random() * 320,
-                speed: 2 + Math.random() * 2
-            }))
-        });
-
-        if (solidFloors.length >= 5) {
-            let topP = solidFloors[0];
-            let botP = solidFloors[solidFloors.length - 2];
-            level.portals.push({
-                inX: botP.x + 25, inY: botP.y - 36,
-                outX: topP.x + topP.w - 60, outY: topP.y - 36,
-                w: 36, h: 36, cooldown: 0
-            });
-        }
-
-        if (solidFloors.length >= 4) {
-            let mPlat = solidFloors[1];
-            let bx = mPlat.x + 20;
-            let by = mPlat.y - 10;
-            level.timedButtons.push({ x: bx, y: by, w: 45, h: 10, timer: 0 });
-            let dirBridge = (mPlat.x < BASE_WIDTH / 2) ? 1 : -1;
-            let startBridgeX = dirBridge === 1 ? (mPlat.x + mPlat.w + 30) : (mPlat.x - 120);
-            level.timedBridges.push({ x: startBridgeX, y: mPlat.y, w: 90, h: 16, active: false });
-            level.timedBridges.push({ x: startBridgeX + dirBridge * 120, y: mPlat.y - 25, w: 90, h: 16, active: false });
-        }
-
-        if (levelNum % 2 === 1 && solidFloors.length >= 4) {
-            let kPlat = solidFloors[Math.floor(solidFloors.length * 0.45)];
-            level.kittens.push({
-                x: kPlat.x + 25, y: kPlat.y - 24, w: 22, h: 22,
-                rescued: false, vx: 0, vy: 0
-            });
-        }
-
-        if (solidFloors.length >= 3) {
-            let milkPlat = solidFloors[Math.floor(solidFloors.length * 0.35)];
-            level.milks.push({
-                x: milkPlat.x + milkPlat.w / 2 - 14, y: milkPlat.y - 32,
-                w: 28, h: 28, collected: false
-            });
-        }
-
-        for (let f = 0; f < 3; f++) {
-            let fPlat = floorPlatforms[(f * 3 + 1) % floorPlatforms.length];
-            level.fishes.push({
-                x: fPlat.x + fPlat.w / 2 - 14, y: fPlat.y - 38,
-                w: 28, h: 28, collected: false
-            });
-        }
-
-        if (solidFloors.length > 2) {
-            let notePlat = solidFloors[Math.floor(solidFloors.length / 2)];
-            level.notes.push({
-                x: notePlat.x + notePlat.w / 2 - 15, y: notePlat.y - 45,
-                w: 30, h: 30, collected: false,
-                text: loveNotesForOlya[(levelNum - 1) % loveNotesForOlya.length]
-            });
-        }
-
-        let finalY = currentY + 135;
-        level.platforms.push({ x: 0, y: finalY, w: BASE_WIDTH, h: 100, type: 'solid' });
-        level.gate.x = BASE_WIDTH - 130; level.gate.y = finalY - 80;
-        level.platforms.push({ x: BASE_WIDTH - 220, y: finalY - 260, w: 220, h: 140, type: 'solid' });
-        level.lasers.push({ x: BASE_WIDTH - 210, y: finalY - 120, w: 12, h: 120, active: true });
-        level.buttons.push({ x: 300, y: finalY - 10, w: 50, h: 10, pressed: false });
-        level.platforms.push({ x: 160, y: finalY - 40, w: 40, h: 40, type: 'pushable', vy: 0, grounded: false });
-        
-        level.maxY = finalY + 100;
-        return level;
-    }
-
-    if (mode === 'challenge') {
-        level.width = BASE_WIDTH; 
-        level.maxY = 700; 
-        level.platforms.push({ x: 400, y: 500, w: 200, h: 100, type: 'solid' });
-        let highestY = 500;
-        let solidPlatforms = [level.platforms[0]];
-        let numFloors = 20 + Math.floor(levelNum * 1.2);
-        if (numFloors > 60) numFloors = 60;
-        let lastPathPlatform = level.platforms[0];
-        let climbDir = Math.random() < 0.5 ? 1 : -1;
-        for (let i = 0; i < numFloors; i++) {
-            let pw = 115 + Math.random() * 25;
-            let dy = 72 + Math.random() * 10;
-            if (lastPathPlatform.x < 190) climbDir = 1;
-            else if (lastPathPlatform.x + lastPathPlatform.w > BASE_WIDTH - 190) climbDir = -1;
-            else if (Math.random() < 0.35) climbDir *= -1;
-            let dx = climbDir * (135 + Math.random() * 40);
-            let px = lastPathPlatform.x + lastPathPlatform.w / 2 + dx - pw / 2;
-            let py = lastPathPlatform.y - dy;
-            if (px < 50) px = 50;
-            if (px + pw > BASE_WIDTH - 50) px = BASE_WIDTH - 50 - pw;
-            let newPlat = { x: px, y: py, w: pw, h: 20, type: 'solid' };
-            level.platforms.push(newPlat);
-            solidPlatforms.push(newPlat);
-            lastPathPlatform = newPlat;
-            if (py < highestY) highestY = py;
-
-            if (Math.random() < 0.7) {
-                let extraPw = 65 + Math.random() * 35;
-                let extraDx = -climbDir * (165 + Math.random() * 55);
-                let extraPx = newPlat.x + newPlat.w / 2 + extraDx - extraPw / 2;
-                let extraPy = py - 10 - Math.random() * 15; 
-                if (extraPx >= 50 && extraPx + extraPw <= BASE_WIDTH - 50) {
-                    let overlap = false;
-                    for (let p of level.platforms) {
-                        if (extraPx < p.x + p.w + 35 && extraPx + extraPw > p.x - 35 && extraPy < p.y + p.h + 95 && extraPy + 20 > p.y - 95) { overlap = true; break; }
-                    }
-                    if (!overlap) {
-                        let isGhost = Math.random() < 0.8;
-                        let extraPlat = { x: extraPx, y: extraPy, w: extraPw, h: 20, type: isGhost ? 'ghost' : 'solid' };
-                        level.platforms.push(extraPlat);
-                        if (!isGhost) solidPlatforms.push(extraPlat);
-                    }
-                }
-            }
-        }
-
-        let finalDy = 60 + Math.random() * 15; 
-        let finalPw = 200; 
-        let shiftDir = (lastPathPlatform.x > BASE_WIDTH/2) ? -1 : 1; 
-        let shiftAmount = 70;
-        let finalPx = lastPathPlatform.x + lastPathPlatform.w / 2 - finalPw / 2 + (shiftDir * shiftAmount);
-        if (finalPx < 50) finalPx = 50;
-        if (finalPx + finalPw > BASE_WIDTH - 50) finalPx = BASE_WIDTH - 50 - finalPw;
-        let finalPy = lastPathPlatform.y - finalDy;
-        let gatePlat = { x: finalPx, y: finalPy, w: finalPw, h: 20, type: 'solid' };
-        level.platforms.push(gatePlat);
-        solidPlatforms.push(gatePlat);
-        level.gate.x = finalPx + finalPw/2 - 30; 
-        level.gate.y = finalPy - 80;
-        if (finalPy < highestY) highestY = finalPy;
-
-        let midPlats = solidPlatforms.filter(p => p.y < 350 && p.y > highestY + 150);
-        let keyPlat = midPlats.length > 0 ? midPlats[Math.floor(Math.random() * midPlats.length)] : gatePlat;
-        level.keys.push({ x: keyPlat.x + keyPlat.w / 2 - 15, y: keyPlat.y - 40, w: 30, h: 30, color: 'yellow', collected: false });
-        level.minY = highestY - 300; 
-        return level;
-    }
-
-    // ОСТАЛЬНЫЕ РЕЖИМЫ (ГОРИЗОНТАЛЬНЫЕ)
-    let levelWidth = 1000 + levelNum * 50;
-    if (levelNum === 100) levelWidth = 3000;
-
-    level.platforms.push({ x: 0, y: 500, w: 300, h: 100, type: 'solid' });
-    let currentX = 300;
-
-    while (currentX < levelWidth - 500) {
-        let pWidth = 180 - (Math.min(levelNum, 100) * 0.5) + Math.random() * 60;
-        if (pWidth < 100) pWidth = 100;
-        let maxGap = 70 + (Math.min(levelNum, 100) * 0.8);
-        if (levelNum === 100) maxGap = 180;
-        let gap = maxGap * 0.4 + Math.random() * (maxGap * 0.6);
-        level.platforms.push({ x: currentX, y: 500, w: pWidth, h: 100, type: 'solid' });
-        if (levelNum > 15 && Math.random() < 0.4 && pWidth > 140) {
-            let spikeX = currentX + 50 + Math.random() * (pWidth - 100 - 30);
-            level.spikes.push({ x: spikeX, y: 480, w: 30, h: 20 });
-        }
-        currentX += pWidth + gap;
-    }
-
-    level.platforms.push({ x: currentX, y: 500, w: 400, h: 100, type: 'solid' });
-    level.gate.x = currentX + 200;
-    level.gate.y = 420;
-    level.width = currentX + 400;
-
-    let numFloat = Math.floor(levelNum / 8) + 2;
-    if (levelNum === 100) numFloat = 30;
-    let placedPlatforms = [...level.platforms];
-
-    for (let i = 0; i < numFloat; i++) {
-        let placed = false;
-        let attempts = 0;
-        while (!placed && attempts < 100) {
-            attempts++;
-            let base = placedPlatforms[Math.floor(Math.random() * placedPlatforms.length)];
-            let maxJumpHeight = 65; 
-            let maxJumpDist = 130;
-            let dy = 40 + Math.random() * maxJumpHeight; 
-            let dx = (Math.random() * 2 - 1) * maxJumpDist;
-            let pw = 80 + Math.random() * 60;
-            let px = base.x + base.w / 2 + dx - pw / 2;
-            let py = base.y - dy - 20; 
-            if (py < 210) continue;
-            if (px < 150 || px + pw > level.width - 400) continue; 
-            let overlap = false;
-            for (let p of level.platforms) {
-                if (px < p.x + p.w + 10 && px + pw > p.x - 10 && py < p.y + p.h + 10 && py + 20 > p.y - 10) { overlap = true; break; }
-                if (px < p.x + p.w && px + pw > p.x) {
-                    if (py + 20 < p.y && p.y - (py + 20) < 70) overlap = true;
-                    if (py > p.y + p.h && py - (p.y + p.h) < 70) overlap = true;
-                }
-            }
-            if (!overlap) {
-                let isGhost = (levelNum === 100 && Math.random() < 0.3);
-                let newPlat = { x: px, y: py, w: pw, h: 20, type: isGhost ? 'ghost' : 'solid' };
-                level.platforms.push(newPlat);
-                placedPlatforms.push(newPlat); 
-                placed = true;
-                if (levelNum === 100 && Math.random() < 0.5) level.spikes.push({ x: px + 20, y: py - 20, w: 20, h: 20 });
-            }
-        }
-    }
-
-    let validKeyPlatforms = level.platforms.filter(p => p.x > 100 && p.x + p.w < level.width - 400 && p.type === 'solid');
-    if (validKeyPlatforms.length === 0) validKeyPlatforms = [level.platforms[0]];
-    let keyPlatform = validKeyPlatforms[Math.floor(Math.random() * validKeyPlatforms.length)];
-    level.keys.push({ x: keyPlatform.x + keyPlatform.w / 2 - 15, y: keyPlatform.y - 40, w: 30, h: 30, color: 'yellow', collected: false });
-
-    level.maxY = 700;
-    return level;
-}
-
-// ==========================================
-// 4. ЛОГИКА ИГРЫ И ФИЗИКА (ИЗ 1-Й ВЕРСИИ - ОДНОСТОРОННИЕ ПЛАТФОРМЫ)
-// ==========================================
-function startGame(mode, startLevel = 1) {
-    showScreen(null);
-    document.getElementById('game-container').style.display = 'block';
-    gameMode = mode;
-    currentLevelNum = startLevel;
-    totalRunTime = 0; levelDeaths = 0;
-    player.hasShield = false; player.invulnTimer = 0;
-    
-    let shUi = document.getElementById('shield-ui');
-    if (shUi) shUi.style.display = 'none';
-
-    if (mode === 'endless' || mode === 'endless_hardcore') {
-        maxLevel = '∞'; document.getElementById('max-level-display').innerText = '∞';
-    } else if (mode === 'challenge' || mode === 'adventure') {
-        maxLevel = 20; 
-        document.getElementById('max-level-display').innerText = '20';
-    } else {
-        maxLevel = 100; document.getElementById('max-level-display').innerText = '100';
-    }
-
-    let showTimer = (mode === 'endless_hardcore');
-    document.getElementById('timer-ui').style.display = showTimer ? 'block' : 'none';
-
-    let keyStatus = document.getElementById('key-status');
-    if (mode === 'adventure') {
-        keyStatus.innerHTML = `<span class="key-slot" id="key-red">🔴</span><span class="key-slot" id="key-green">🟢</span><span class="key-slot" id="key-blue">🔵</span>`;
-    } else {
-        keyStatus.innerHTML = `<span style="font-size: 18px; color: #e60026;" id="key-status-text">Ключ не найден 🔍</span>`;
-    }
-
-    loadLevel(currentLevelNum);
-    gameState = 'PLAYING';
-    lastFrameTime = performance.now();
-    accumulator = 0;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(loop);
-}
-
-function loadLevel(levelNum) {
-    levelData = generateLevel(levelNum, gameMode);
-    if (gameMode === 'challenge') { player.x = 485; player.y = 470; cameraY = 0; }
-    else if (gameMode === 'adventure') { player.x = 485; player.y = 205; cameraY = 0; }
-    else { player.x = 50; player.y = 400; cameraY = 0; }
-    
-    player.vx = 0; player.vy = 0; cameraX = 0; levelTime = 0; levelDeaths = 0;
-    petFallSaveUsed = false;
-    document.getElementById('level-display').innerText = levelNum;
-
-    if (gameMode === 'adventure') {
-        document.getElementById('key-red').classList.remove('active');
-        document.getElementById('key-green').classList.remove('active');
-        document.getElementById('key-blue').classList.remove('active');
-    } else {
-        let st = document.getElementById('key-status-text');
-        if (st) { st.innerHTML = 'Ключ не найден 🔍'; st.style.color = '#e60026'; }
-    }
-    updateCamera();
-}
-
-function respawn() {
-    if (gameMode === 'challenge') { player.x = 485; player.y = 470; cameraY = 0; }
-    else if (gameMode === 'adventure') { player.x = 485; player.y = 205; cameraY = 0; }
-    else { player.x = 50; player.y = 400; }
-    player.vx = 0; player.vy = 0; spawnProtect = 1.0; levelTime = 0;
-    updateCamera();
-}
-
-function handleDeath() {
-    let profile = getCurrentProfile(); if(profile) { profile.stats.deaths++; saveProfiles(); }
-    levelDeaths++;
-    
-    if (levelDeaths === 10 || (profile && profile.stats.deaths >= 10)) unlockAchievement('death_10');
-
-    if (gameMode === 'endless_hardcore') {
-        gameState = 'GAMEOVER';
-        setTimeout(() => { alert("Хардкор! Вы умерли. Прогресс сброшен на 1 уровень."); startGame(gameMode, 1); }, 100);
-    } else {
-        respawn();
-    }
-}
-
-function tryConsumeShield() {
-    if (player.invulnTimer > 0) return true;
-    if (player.hasShield) {
-        player.hasShield = false; player.invulnTimer = 90; player.vy = -12;
-        let shUi = document.getElementById('shield-ui'); if (shUi) shUi.style.display = 'none';
-        showToast('🥛', 'Щит спас тебя!', 'Молочко поглотило удар!');
-        return true;
-    }
-    return false;
-}
-
-function updateCamera() {
-    if (gameMode === 'challenge' || gameMode === 'adventure') {
-        cameraX = 0;
-        let targetCamY = player.y - BASE_HEIGHT * 0.5; 
-        if (gameMode === 'challenge' && targetCamY > 0) targetCamY = 0;
-        if (gameMode === 'adventure' && targetCamY < 0) targetCamY = 0;
-        if (gameMode === 'challenge' && targetCamY < levelData.minY) targetCamY = levelData.minY; 
-        if (gameMode === 'adventure' && targetCamY > levelData.maxY - BASE_HEIGHT) targetCamY = levelData.maxY - BASE_HEIGHT;
-        cameraY += (targetCamY - cameraY) * 0.1;
-    } else {
-        let targetCamX = player.x - BASE_WIDTH / 2;
-        if (targetCamX < 0) targetCamX = 0;
-        if (targetCamX > levelData.width - BASE_WIDTH) targetCamX = levelData.width - BASE_WIDTH;
-        cameraX += (targetCamX - cameraX) * 0.1;
-        cameraY = 0;
-    }
-}
-
-function tick() {
-    if (spawnProtect > 0) spawnProtect -= step;
-    if (player.invulnTimer > 0) player.invulnTimer--;
-
-    const wasGrounded = player.grounded;
-    levelTime += step; totalRunTime += step;
-    let profile = getCurrentProfile(); if(profile) profile.stats.timePlayed += step;
-
-    if(player.grounded) edgeGrace = .08; else edgeGrace = Math.max(0, edgeGrace - step);
-    
-    if (jumpBuffer > 0 && (player.grounded || edgeGrace > 0)) {
-        jumpBuffer = 0; edgeGrace = 0;
-        player.vy = -790;
-        if(profile) { profile.stats.totalJumps = (profile.stats.totalJumps || 0) + 1; if(profile.stats.totalJumps >= 100) unlockAchievement('jumper'); }
-    }
-    jumpBuffer = Math.max(0, jumpBuffer - step);
-
-    const right = held.has('ArrowRight') || held.has('KeyD');
-    const left = held.has('ArrowLeft') || held.has('KeyA');
-    const targetVx = (right - left) * (player.onIce ? 460 : 365);
-    const accel = player.onIce ? 4.5 : 28;
-    
-    player.vx = (Number.isFinite(player.vx) ? player.vx : 0) + (targetVx - (Number.isFinite(player.vx) ? player.vx : 0)) * Math.min(1, accel * step);
-    if (Math.abs(player.vx) < 2 && !right && !left) player.vx = 0;
-    player.x = clamp(player.x + player.vx * step, 0, levelData.width - player.w);
-
-    // ВЕТЕР (ОСЛАБЛЕН)
-    if (levelData.windZones) {
-        for (let w of levelData.windZones) {
-            for (let pt of w.particles) { pt.y -= pt.speed; if (pt.y < w.y) pt.y = w.y + w.h; }
-            if (overlaps(player, w)) { player.vy -= 1200 * step; if (player.vy < -180) player.vy = -180; }
-        }
-    }
-
-    for (let b of levelData.platforms) {
-        if (b.type === 'moving') {
-            let oldX = b.x, oldY = b.y;
-            if (b.axis === 'x') {
-                b.x += b.speed * b.dir;
-                if (b.x > b.startX + b.range || b.x + b.w > BASE_WIDTH - 20) b.dir = -1;
-                else if (b.x < b.startX - b.range || b.x < 20) b.dir = 1;
-            } else {
-                b.y += b.speed * 0.7 * b.dir;
-                if (b.y > b.startY + b.range) b.dir = -1; else if (b.y < b.startY - b.range) b.dir = 1;
-            }
-            b.dx = b.x - oldX; b.dy = b.y - oldY;
-        }
-    }
-
-    const oldBottom = player.y + player.h;
-    player.vy += 2250 * step;
-    if (player.vy > 1400 * step) player.vy = 1400 * step;
-    player.y += player.vy;
-    player.grounded = false; player.onIce = false;
-
-    // ОДНОСТОРОННИЕ ПЛАТФОРМЫ
-    for (let b of levelData.platforms) {
-        if (b.type === 'ghost') continue;
-        if (player.vy >= 0 && oldBottom <= b.y + 4 && player.y + player.h >= b.y &&
-            player.x + player.w > b.x && player.x < b.x + b.w) {
-            player.y = b.y - player.h; player.vy = 0; player.grounded = true;
-            player.onIce = (b.type === 'ice');
-            if (b.type === 'moving') { player.x = clamp(player.x + (b.dx || 0), 0, levelData.width - player.w); player.y += (b.dy || 0); }
-        }
-    }
-
-    // ТОЛКАЕМЫЕ ЯЩИКИ
-    for (let box of levelData.platforms) {
-        if (box.type !== 'pushable') continue;
-        box.vy = (box.vy || 0) + 2250 * step; if (box.vy > 1400 * step) box.vy = 1400 * step;
-        box.y += box.vy; box.grounded = false;
-        for (let other of levelData.platforms) {
-            if (other === box || other.type === 'ghost') continue;
-            if (overlaps(box, other)) {
-                if (box.vy > 0 && box.y + box.h - box.vy <= other.y + 8) {
-                    box.y = other.y - box.h; box.vy = 0; box.grounded = true;
-                    if (other.type === 'moving') { box.x += other.dx || 0; box.y += other.dy || 0; }
-                }
-            }
-        }
-        if (box.y > levelData.maxY + 150) { box.y = 200; box.x = 480; box.vy = 0; }
-        
-        if (overlaps(player, box)) {
-            if (player.x < box.x) {
-                player.x = box.x - player.w;
-                if (player.vx > 0) box.x += player.vx * step;
-            } else {
-                player.x = box.x + box.w;
-                if (player.vx < 0) box.x += player.vx * step;
-            }
-        }
-    }
-
-    if (player.y > levelData.maxY) return handleDeath();
-
-    if (levelData.springs) {
-        for (let sp of levelData.springs) {
-            if (sp.bounceAnim > 0) sp.bounceAnim--;
-            if (player.x < sp.x + sp.w && player.x + player.w > sp.x && player.y + player.h >= sp.y && player.y + player.h <= sp.y + sp.h + 10 && player.vy >= 0) {
-                player.vy = -1080; player.grounded = false; sp.bounceAnim = 15;
-            }
-        }
-    }
-
-    for (let h of levelData.spikes || []) {
-        if (spawnProtect <= 0 && overlaps(player, h)) { if (!tryConsumeShield()) handleDeath(); return; }
-    }
-    for (let e of levelData.enemies || []) {
-        if (!e.alive) continue;
-        e.x += e.vx;
-        if (e.x < e.minX || e.x + e.w > e.maxX) { e.vx *= -1; e.x += e.vx; }
-        if (overlaps(player, e)) {
-            if (player.vy > 0 && oldBottom <= e.y + 15) {
-                e.alive = false; player.vy = -520; unlockAchievement('cat_fighter');
-            } else { if (!tryConsumeShield()) handleDeath(); return; }
-        }
-    }
-
-    if (levelData.kittens) {
-        for (let kit of levelData.kittens) {
-            if (!kit.rescued) {
-                if (Math.hypot((player.x + player.w/2) - (kit.x + kit.w/2), (player.y + player.h/2) - (kit.y + kit.h/2)) < 55 && held.has('KeyE')) {
-                    kit.rescued = true; showToast('🐱', 'Котёнок спасён!', 'Теперь малыш бежит за тобой!');
-                }
-            } else {
-                let targetX = player.x - (player.vx >= 0 ? 28 : -32);
-                kit.x += (targetX - kit.x) * 0.12; kit.y += ((player.y + 8) - kit.y) * 0.15;
-            }
-        }
-    }
-    
-    if (levelData.crates) {
-        for (let cr of levelData.crates) {
-            if (cr.broken) continue;
-            if (overlaps(player, cr)) {
-                if (player.vy > 0 && oldBottom <= cr.y + 12) {
-                    cr.broken = true; player.vy = -400;
-                    if (cr.loot === 'fish') { fishCount++; vault.setItem('catFishCount', fishCount); showToast('🐟', 'Золотая рыбка!', 'Найдена внутри ящика!'); }
-                    else { player.hasShield = true; document.getElementById('shield-ui').style.display = 'inline'; showToast('🥛', 'Мисочка молока!', 'Щит на 1 удар!'); }
-                } else { if (player.x < cr.x) player.x = cr.x - player.w; else player.x = cr.x + cr.w; }
-            }
-        }
-    }
-
-    if (levelData.buttons && levelData.lasers) {
-        let anyPressed = false;
-        for (let btn of levelData.buttons) {
-            btn.pressed = false;
-            for (let p of levelData.platforms) if (p.type === 'pushable' && overlaps(p, btn)) btn.pressed = true;
-            if (overlaps(player, btn)) btn.pressed = true;
-            if (btn.pressed) anyPressed = true;
-        }
-        for (let l of levelData.lasers) {
-            l.active = !anyPressed;
-            if (l.active && spawnProtect <= 0 && overlaps(player, l)) { if (!tryConsumeShield()) handleDeath(); return; }
-        }
-    }
-
-    if (levelData.timedButtons && levelData.timedBridges) {
-        let activeTimer = 0;
-        for (let tb of levelData.timedButtons) {
-            if (overlaps(player, tb)) tb.timer = 300;
-            if (tb.timer > 0) { tb.timer--; if (tb.timer > activeTimer) activeTimer = tb.timer; }
-        }
-        for (let br of levelData.timedBridges) {
-            br.active = activeTimer > 0;
-            if (br.active && player.vy >= 0 && oldBottom <= br.y + 4 && player.y + player.h >= br.y && player.x + player.w > br.x && player.x < br.x + br.w) {
-                player.y = br.y - player.h; player.vy = 0; player.grounded = true;
-            }
-        }
-    }
-
-    if (levelData.colorBarriers) {
-        for (let cb of levelData.colorBarriers) {
-            cb.open = levelData.keys.some(k => k.color === cb.color && k.collected);
-            if (!cb.open && overlaps(player, cb)) {
-                if (player.x < cb.x) player.x = cb.x - player.w; else player.x = cb.x + cb.w;
-            }
-        }
-    }
-
-    if (levelData.portals) {
-        for (let pt of levelData.portals) {
-            if (pt.cooldown > 0) pt.cooldown--;
-            if (pt.cooldown === 0 && player.x < pt.inX + pt.w && player.x + player.w > pt.inX && player.y < pt.inY + pt.h && player.y + player.h > pt.inY) {
-                player.x = pt.outX; player.y = pt.outY - 10; player.vy = -6; pt.cooldown = 60;
-                showToast('🧶', 'Телепорт!', 'Клубочек перенёс тебя наверх!');
-            }
-        }
-    }
-
-    if (levelData.milks) {
-        for (let m of levelData.milks) {
-            if (!m.collected && overlaps(player, m)) {
-                m.collected = true; player.hasShield = true; document.getElementById('shield-ui').style.display = 'inline';
-                showToast('🥛', 'Щит-молочко!', 'Защитит от удара!');
-            }
-        }
-    }
-
-    if (levelData.fishes) {
-        for (let f of levelData.fishes) {
-            let near = equippedPet === 'hamster' && Math.hypot(player.x - f.x, player.y - f.y) < 95;
-            if (!f.collected && (near || overlaps(player, f))) {
-                f.collected = true; fishCount++; vault.setItem('catFishCount', fishCount); 
-                showToast('🐟', '+1 Золотая рыбка!', `Всего рыбок: ${fishCount}`);
-            }
-        }
-    }
-
-    if (levelData.notes) {
-        for (let note of levelData.notes) {
-            if (!note.collected && Math.hypot((player.x + player.w/2) - (note.x + note.w/2), (player.y + player.h/2) - (note.y + note.h/2)) < 45) {
-                note.collected = true; showToast('💌', 'Записка для Оли!', note.text);
-            }
-        }
-    }
-
-    if (levelData.keys) {
-        for (let k of levelData.keys) {
-            if (k.collected) continue;
-            let fetched = equippedPet === 'fox' && Math.hypot(player.x + 17 - k.x - 12, player.y + 17 - k.y - 14) <= 64;
-            if (overlaps(player, k) || fetched) {
-                k.collected = true;
-                if (profile) { profile.stats.keysCollected = (profile.stats.keysCollected || 0) + 1; saveProfiles(); }
-                if (profile && profile.stats.keysCollected >= 15) unlockAchievement('collector');
-
-                if (gameMode === 'adventure') {
-                    if (k.color === 'red') document.getElementById('key-red').classList.add('active');
-                    if (k.color === 'green') document.getElementById('key-green').classList.add('active');
-                    if (k.color === 'blue') document.getElementById('key-blue').classList.add('active');
-                } else {
-                    let st = document.getElementById('key-status-text');
-                    if (st) { st.innerHTML = 'Ключ найден! 🗝️'; st.style.color = '#00cc00'; }
-                }
-            }
-        }
-    }
-
-    levelData.gate.open = levelData.keys.every(k => k.collected);
-    if (overlaps(player, levelData.gate)) {
-        if (levelData.gate.open) {
-            gameState = 'TRANSITION'; transitionTimer = 60;
-            if (levelDeaths === 0) unlockAchievement('perfect_run');
-            if (profile) { profile.currentLevel = currentLevelNum + 1; saveProfiles(); }
-        } else {
-            if (player.x < levelData.gate.x) player.x = levelData.gate.x - player.w; else player.x = levelData.gate.x + levelData.gate.w;
-        }
-    }
-
-    if(equippedPet !== 'none') {
-        petState.x += ((player.x + 17 + (facingLeft ? 32 : -32)) - petState.x) * step * 8;
-        petState.y += ((player.y + (flyingPet(equippedPet) ? 0 : 25)) - petState.y) * step * 10;
-    }
-
-    updateCamera();
-}
-
-let petState = { x: 40, y: 400 };
-function flyingPet(id){ return id==='parrot'||id==='owl'||id==='firefly'; }
-
-// ==========================================
-// 5. ОТРИСОВКА И ЦИКЛ
-// ==========================================
-function glyph(symbol,x,y,size) { ctx.font = size+'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(symbol,x,y); }
-
-function render() {
-    const theme = gameMode === 'challenge' ? 1 : gameMode === 'adventure' ? 2 : Math.floor((currentLevelNum-1)/5)%3;
-    const t = settings.motion ? levelTime : 0;
-
-    ctx.save(); ctx.scale(canvas.width/BASE_WIDTH, canvas.height/BASE_HEIGHT);
-    Rooftops.city(ctx, theme, cameraX, cameraY);
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(-Math.round(cameraX), -Math.round(cameraY));
-
-    // Платформы
-    for (let p of levelData.platforms) {
-        if (p.x + p.w < cameraX - 50 || p.x > cameraX + BASE_WIDTH + 50 || p.y + p.h < cameraY - 50 || p.y > cameraY + BASE_HEIGHT + 50) continue;
-        if (p.type === 'pushable') {
-            Rooftops.box(ctx, p.x, p.y, p.w, p.h, '#d98c5f');
-            Rooftops.box(ctx, p.x+4, p.y+4, p.w-8, p.h-8, '#c47a4d');
-        } else if (p.type === 'moving') {
-            Rooftops.box(ctx, p.x, p.y, p.w, p.h, '#ffffff');
-            Rooftops.box(ctx, p.x+5, p.y+p.h-5, p.w-10, 5, '#cce6ff');
-        } else if (p.type === 'ice') {
-            Rooftops.box(ctx, p.x, p.y, p.w, p.h, '#66d9ff');
-            Rooftops.box(ctx, p.x, p.y, p.w, 4, '#e6f9ff');
-        } else if (p.type === 'ghost') {
-            ctx.fillStyle = 'rgba(200, 200, 255, 0.4)';
-            ctx.fillRect(p.x, p.y, p.w, p.h);
-        } else {
-            Rooftops.roof(ctx, p.x, p.y, p.w, p.h);
-        }
-    }
-
-    // Объекты
-    if (levelData.spikes) for (let s of levelData.spikes) {
-        ctx.fillStyle = '#800000';
-        ctx.beginPath(); ctx.moveTo(s.x, s.y + s.h); ctx.lineTo(s.x + s.w / 2, s.y); ctx.lineTo(s.x + s.w, s.y + s.h); ctx.fill();
-    }
-    if (levelData.springs) for (let sp of levelData.springs) {
-        let hOff = sp.bounceAnim > 0 ? -6 : 0;
-        Rooftops.box(ctx, sp.x, sp.y + hOff, sp.w, sp.h - hOff, '#ff1a75');
-    }
-    if (levelData.buttons) for (let b of levelData.buttons) {
-        Rooftops.box(ctx, b.x, b.y + (b.pressed?5:0), b.w, b.h, b.pressed ? '#00cc00' : '#ffcc00');
-    }
-    if (levelData.lasers) for (let l of levelData.lasers) {
-        if (l.active) { Rooftops.box(ctx, l.x, l.y, l.w, l.h, 'rgba(255, 0, 50, 0.85)'); Rooftops.box(ctx, l.x+4, l.y, 4, l.h, '#fff'); }
-    }
-    if (levelData.windZones) for (let w of levelData.windZones) {
-        Rooftops.box(ctx, w.x, w.y, w.w, w.h, 'rgba(255,255,255,0.1)');
-        ctx.fillStyle = 'rgba(255,255,255,0.7)';
-        for (let pt of w.particles) ctx.fillRect(pt.x, pt.y, 3, 14);
-    }
-    if (levelData.crates) for (let cr of levelData.crates) {
-        if (!cr.broken) { Rooftops.box(ctx, cr.x, cr.y, cr.w, cr.h, '#c68c53'); Rooftops.box(ctx, cr.x+4, cr.y+4, cr.w-8, cr.h-8, '#a6713d'); }
-    }
-    if (levelData.kittens) for (let k of levelData.kittens) {
-        Rooftops.drawCat(ctx, k.x, k.y, k.w, k.h, false, 'snow');
-        if(!k.rescued) { ctx.fillStyle='#fff'; ctx.font='bold 12px Arial'; ctx.textAlign='center'; ctx.fillText('[E]', k.x+k.w/2, k.y-10); }
-    }
-    if (levelData.milks) for (let m of levelData.milks) if (!m.collected) glyph('🥛', m.x + 14, m.y + 14, 20);
-    if (levelData.fishes) for (let f of levelData.fishes) if (!f.collected) Rooftops.fish(ctx, f.x, f.y);
-    if (levelData.notes) for (let n of levelData.notes) if (!n.collected) glyph('💌', n.x + 15, n.y + 15 + Math.sin(t*4)*3, 22);
-
-    if (levelData.keys) for (let k of levelData.keys) {
-        if (!k.collected) {
-            ctx.shadowColor = k.color === 'red' ? '#ff0000' : (k.color === 'green' ? '#00ff00' : (k.color === 'blue' ? '#0000ff' : '#ffcc00'));
-            ctx.shadowBlur = 15; ctx.fillStyle = ctx.shadowColor;
-            ctx.beginPath(); ctx.arc(k.x + 15, k.y + 15, 12, 0, Math.PI * 2); ctx.fill();
-            ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.font = 'bold 16px Arial'; ctx.textAlign = 'center';
-            ctx.fillText('🗝️', k.x + 15, k.y + 21);
-        }
-    }
-    if (levelData.enemies) for (let e of levelData.enemies) if (e.alive) Rooftops.drawCat(ctx, e.x, e.y, e.w, e.h, e.vx < 0, 'ember');
-
-    let gate = levelData.gate;
-    if (gate.x + gate.w > cameraX - 50 && gate.x < cameraX + BASE_WIDTH + 50 && gate.y + gate.h > cameraY - 50 && gate.y < cameraY + BASE_HEIGHT + 50) {
-        Rooftops.box(ctx, gate.x, gate.y, gate.w, gate.h, gate.open ? '#00cc00' : '#62495b');
-        ctx.fillStyle = '#fff'; ctx.font = '12px Arial'; ctx.textAlign = 'center';
-        ctx.fillText(gate.open ? 'ОТКРЫТО' : 'ЗАКРЫТО', gate.x + gate.w / 2, gate.y + gate.h / 2);
-    }
-
-    // Игрок и питомец
-    const movingLeft = held.has('ArrowLeft') || held.has('KeyA');
-    const movingRight = held.has('ArrowRight') || held.has('KeyD');
-    if (movingLeft !== movingRight) facingLeft = movingLeft;
-    const stride = player.grounded && (movingLeft || movingRight) ? Math.abs(Math.sin(t * 16)) * 2 : 0;
-    Rooftops.drawCat(ctx, player.x - 4, player.y - 3 - stride, 40, 37 + stride, !facingLeft, collection.active, settings.motion && t % 4.8 > 4.55);
-    
-    // Отрисовка аксессуаров
-    for (let item of wardrobeItems) {
-        if (item.id === 'none' || equippedItems[item.slot] !== item.id) continue;
-        const height = { head: -20, neck: 5, face: -6 }[item.slot];
-        const side = (item.id === 'flower' || item.id === 'bow') ? (facingLeft ? 8 : -8) : 0;
-        if (item.id === 'bow') glyph('🎀', player.x + 15 + side, player.y + height, 16);
-        if (item.id === 'bunny') { Rooftops.box(ctx, player.x+5, player.y-22, 6, 16, '#fff'); Rooftops.box(ctx, player.x+19, player.y-22, 6, 16, '#fff'); }
-        if (item.id === 'crown') glyph('👑', player.x + 15, player.y + height, 20);
-        if (item.id === 'scarf') Rooftops.box(ctx, player.x - 2, player.y + 22, player.w + 4, 6, '#ffcc00');
-        if (item.id === 'bowtie') glyph('🎗️', player.x + 15, player.y + height, 16);
-        if (item.id === 'glasses') glyph('🕶️', player.x + 15, player.y + height, 18);
-    }
-    
-    if (equippedPet !== 'none') {
-        let bob = flyingPet(equippedPet) ? Math.sin(t*4)*3 : 0;
-        Rooftops.drawCat(ctx, petState.x - 10, petState.y - 10 - bob, 25, 25, facingLeft, equippedPet==='fox'?'ember':'snow');
-    }
-
-    ctx.restore();
-    
-    if (gameState === 'TRANSITION') {
-        transitionTimer--;
-        ctx.fillStyle = `rgba(255, 255, 255, ${1 - transitionTimer / 60})`;
-        ctx.fillRect(0, 0, BASE_WIDTH, BASE_HEIGHT);
-        
-        if (transitionTimer <= 0) {
-            if (currentLevelNum >= maxLevel && maxLevel !== '∞') {
-                startCutscene();
-            } else {
-                currentLevelNum++;
-                if (currentLevelNum === 1) unlockAchievement('first_step');
-                if (currentLevelNum === 50) unlockAchievement('halfway');
-                if (currentLevelNum === 10 && gameMode === 'challenge') unlockAchievement('ghost_hunter');
-                if (currentLevelNum === 10 && gameMode === 'endless') unlockAchievement('endless_10');
-                if (currentLevelNum === 1 && gameMode === 'adventure') unlockAchievement('adventurer');
-                loadLevel(currentLevelNum);
-                gameState = 'PLAYING';
-            }
-        }
-    }
-}
-
-function loop(now) {
-    if (gameState !== 'PLAYING') return;
-    accumulator += lastFrameTime ? Math.min((now-lastFrameTime)/1000, 0.08) : 0;
-    lastFrameTime = now;
-    while (accumulator >= step && gameState === 'PLAYING') {
-        accumulator -= step;
-        tick();
-    }
-    if (gameState !== 'PLAYING') return;
-    render();
-    frame = requestAnimationFrame(loop);
-}
-
-// ==========================================
-// 6. UI ИНТЕРФЕЙС
+// 3. НАВИГАЦИЯ И UI
 // ==========================================
 function showScreen(id) {
-    document.querySelectorAll('.screen').forEach(el => el.style.display = 'none');
-    if (id) document.getElementById(id).style.display = 'flex';
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    if (id) document.getElementById(id).classList.add('active');
     document.getElementById('game-container').style.display = 'none';
-    if(id==='main-menu') refreshMenu();
+    if(id === 'main-menu') updateMenuUI();
 }
-function backToMain() { showScreen('main-menu'); }
 
-function showSaveSelect(action) {
-    if (action === 'new') {
-        let name = prompt("Введите имя профиля:", `Игрок ${profiles.length + 1}`);
-        if (!name) return;
-        let newProfile = { id: Date.now(), name: name, currentLevel: 1, mode: 'normal', stats: { timePlayed: 0, deaths: 0, keysCollected: 0, totalJumps: 0 } };
-        profiles.push(newProfile);
-        saveProfiles();
-        currentProfileId = newProfile.id;
-        showScreen('mode-screen');
-    } else {
-        if (!profiles.length) { alert('Нет сохранений!'); return; }
-        let names = profiles.map((p, i) => `${i+1}. ${p.name} (Ур. ${p.currentLevel})`).join('\n');
-        let choice = prompt(`Выберите профиль (введите цифру):\n${names}`);
-        if (choice) {
-            let idx = parseInt(choice) - 1;
-            if (profiles[idx]) {
-                currentProfileId = profiles[idx].id;
-                gameMode = profiles[idx].mode || 'normal';
-                startGame(gameMode, profiles[idx].currentLevel);
-            }
-        }
-    }
+function updateMenuUI() {
+    document.getElementById('menu-fish').textContent = fishCount;
+    Rooftops.poster();
 }
-function saveProfiles() { localStorage.setItem('catGameSaves', JSON.stringify(profiles)); }
+
+function startNewGame() {
+    let name = "Игрок " + (profiles.length + 1);
+    let newProfile = { id: Date.now(), name: name, currentLevel: 1, mode: 'normal', stats: { timePlayed: 0, deaths: 0, keysCollected: 0, totalJumps: 0 } };
+    profiles.push(newProfile);
+    vault.setItem('catGameSaves', JSON.stringify(profiles));
+    currentProfileId = newProfile.id;
+    showScreen('mode-screen');
+}
+
+function continueGame() {
+    if (profiles.length === 0) {
+        startNewGame();
+        return;
+    }
+    let lastProfile = profiles[profiles.length - 1];
+    currentProfileId = lastProfile.id;
+    gameMode = lastProfile.mode || 'normal';
+    startGame(gameMode, lastProfile.currentLevel || 1);
+}
+
 function getCurrentProfile() { return profiles.find(p => p.id === currentProfileId); }
-
-function pauseGame() {
-    if (gameState === 'PLAYING') {
-        gameState = 'PAUSED';
-        document.getElementById('pause-screen').style.display = 'flex';
-    }
-}
-function resumeGame() {
-    if (gameState === 'PAUSED') {
-        gameState = 'PLAYING';
-        document.getElementById('pause-screen').style.display = 'none';
-        lastFrameTime = performance.now();
-        accumulator = 0;
-        frame = requestAnimationFrame(loop);
-    }
-}
-function exitToMenu() {
-    gameState = 'MENU';
-    saveProfiles();
-    document.getElementById('pause-screen').style.display = 'none';
-    showScreen('main-menu');
-}
-
-function showWardrobeMenu() {
-    document.getElementById('wardrobe-fish-count').innerText = fishCount;
-    const list = document.getElementById('wardrobe-list');
-    list.innerHTML = '';
-
-    const slots = ['head', 'neck', 'face'];
-    
-    slots.forEach(slot => {
-        let header = document.createElement('h3');
-        header.innerText = slot === 'head' ? '🎩 Голова' : slot === 'neck' ? '🧣 Шея' : '🕶️ Лицо';
-        header.style.marginTop = '20px';
-        list.appendChild(header);
-
-        wardrobeItems.filter(i => i.slot === slot).forEach(item => {
-            let isUnlocked = unlockedItems.includes(item.id);
-            let isEquipped = equippedItems[slot] === item.id;
-            
-            let card = document.createElement('div');
-            card.className = `ach-card ${isUnlocked ? 'unlocked' : ''}`;
-            card.style.justifyContent = 'space-between';
-
-            let btnText = isEquipped ? 'Снять ✅' : (isUnlocked ? 'Надеть' : `Купить (${item.price} 🐟)`);
-            let btnBg = isEquipped ? '#375c52' : (isUnlocked ? '#65455b' : '#936147');
-
-            card.innerHTML = `
-                <div style="display:flex; align-items:center; gap:15px;">
-                    <div class="ach-icon" style="filter:none; opacity:1;">${item.icon}</div>
-                    <div class="ach-info">
-                        <h4>${item.name}</h4>
-                        <p>${item.desc}</p>
-                    </div>
-                </div>
-                <button class="btn btn-small" style="background:${btnBg}; margin:0;">${btnText}</button>
-            `;
-
-            card.querySelector('button').onclick = () => {
-                if (isEquipped) {
-                    equippedItems[slot] = 'none';
-                    vault.setItem('catEquippedItems', JSON.stringify(equippedItems));
-                    showWardrobeMenu();
-                } else if (isUnlocked) {
-                    equippedItems[slot] = item.id;
-                    vault.setItem('catEquippedItems', JSON.stringify(equippedItems));
-                    showWardrobeMenu();
-                } else if (fishCount >= item.price) {
-                    fishCount -= item.price;
-                    unlockedItems.push(item.id);
-                    equippedItems[slot] = item.id;
-                    vault.setItem('catFishCount', fishCount);
-                    vault.setItem('catUnlockedItems', JSON.stringify(unlockedItems));
-                    vault.setItem('catEquippedItems', JSON.stringify(equippedItems));
-                    showToast(item.icon, 'Покупка в гардеробе!', `Ты надела: ${item.name}`);
-                    showWardrobeMenu();
-                } else {
-                    showToast('🐟', 'Не хватает рыбок!', `Нужно ещё ${item.price - fishCount} шт.`);
-                }
-            };
-            list.appendChild(card);
-        });
-    });
-    showScreen('wardrobe-screen');
-}
-
-function showPetsMenu(){ alert("Питомник: у вас есть Зайка Ириска"); }
-function showSkins(){ alert("Скины: доступны Рыжик и Снежок"); }
-function showAchievementsMenu(){ alert(`Достижения: ${unlockedAchievements.length} из ${achievementsData.length}`); }
-function showStatsMenu(){ alert(`Смертей: ${getCurrentProfile()?.stats.deaths || 0}`); }
-function showSettings(){ alert("Настройки в разработке"); }
 
 function showToast(icon, title, desc) {
     const container = document.getElementById('toast-container');
@@ -1405,21 +492,682 @@ function unlockAchievement(id) {
         vault.setItem('catAchievements', JSON.stringify(unlockedAchievements));
         let ach = achievementsData.find(a => a.id === id);
         if (ach) showToast(ach.icon, 'Достижение!', ach.title);
-        refreshMenu();
     }
 }
 
+// --- ЭКРАНЫ ИНВЕНТАРЯ ---
+function showWardrobeMenu() {
+    document.getElementById('wardrobe-fish-count').innerText = fishCount;
+    const list = document.getElementById('wardrobe-list');
+    list.innerHTML = '';
+    
+    ['head', 'neck', 'face'].forEach(slot => {
+        let header = document.createElement('h3');
+        header.innerText = slot === 'head' ? '🎩 Голова' : slot === 'neck' ? '🧣 Шея' : '🕶️ Лицо';
+        header.style.margin = '15px 0 10px 0'; header.style.color = 'var(--gold)';
+        list.appendChild(header);
+
+        wardrobeItems.filter(i => i.slot === slot).forEach(item => {
+            let isUnlocked = unlockedItems.includes(item.id);
+            let isEquipped = equippedItems[slot] === item.id;
+            
+            let card = document.createElement('div');
+            card.className = `card ${isUnlocked ? 'unlocked' : ''}`;
+            
+            let btnText = isEquipped ? 'Снять' : (isUnlocked ? 'Надеть' : `Купить (${item.price} 🐟)`);
+            let btnClass = isEquipped ? 'btn-danger' : (isUnlocked ? 'btn-primary' : 'btn');
+
+            card.innerHTML = `
+                <div class="card-info">
+                    <div class="card-icon">${item.icon}</div>
+                    <div><h4>${item.name}</h4><p>${item.desc}</p></div>
+                </div>
+                <button class="btn btn-small ${btnClass}">${btnText}</button>
+            `;
+
+            card.querySelector('button').onclick = () => {
+                if (isEquipped) {
+                    equippedItems[slot] = 'none';
+                } else if (isUnlocked) {
+                    equippedItems[slot] = item.id;
+                } else if (fishCount >= item.price) {
+                    fishCount -= item.price;
+                    unlockedItems.push(item.id);
+                    equippedItems[slot] = item.id;
+                    vault.setItem('catFishCount', fishCount);
+                    vault.setItem('catUnlockedItems', JSON.stringify(unlockedItems));
+                    showToast(item.icon, 'Покупка!', item.name);
+                } else {
+                    showToast('🐟', 'Не хватает рыбок!', `Нужно ещё ${item.price - fishCount}`);
+                    return;
+                }
+                vault.setItem('catEquippedItems', JSON.stringify(equippedItems));
+                showWardrobeMenu();
+            };
+            list.appendChild(card);
+        });
+    });
+    showScreen('wardrobe-screen');
+}
+
+function showPetsMenu() {
+    document.getElementById('pets-fish-count').innerText = fishCount;
+    const list = document.getElementById('pets-list');
+    list.innerHTML = '';
+    petItems.forEach(item => {
+        let isOwned = item.price === 0 || ownedPets.includes(item.id);
+        let isEquipped = item.id === equippedPet;
+        let card = document.createElement('div');
+        card.className = `card ${isOwned ? 'unlocked' : ''}`;
+        
+        let btnText = isEquipped ? 'Выбран' : (isOwned ? 'Взять' : `Купить (${item.price} 🐟)`);
+        let btnClass = isEquipped ? 'btn-primary' : (isOwned ? 'btn' : 'btn');
+
+        card.innerHTML = `
+            <div class="card-info">
+                <div class="card-icon">${item.icon}</div>
+                <div><h4>${item.name}</h4><p>${item.desc}</p></div>
+            </div>
+            <button class="btn btn-small ${btnClass}" ${isEquipped?'disabled':''}>${btnText}</button>
+        `;
+        card.querySelector('button').onclick = () => {
+            if (isOwned) {
+                equippedPet = item.id;
+            } else if (fishCount >= item.price) {
+                fishCount -= item.price;
+                ownedPets.push(item.id);
+                equippedPet = item.id;
+                vault.setItem('catFishCount', fishCount);
+                vault.setItem('catOwnedPets', JSON.stringify(ownedPets));
+                showToast(item.icon, 'Новый друг!', item.name);
+            } else {
+                showToast('🐟', 'Не хватает рыбок!', `Нужно ещё ${item.price - fishCount}`);
+                return;
+            }
+            vault.setItem('catEquippedPet', equippedPet);
+            showPetsMenu();
+        };
+        list.appendChild(card);
+    });
+    showScreen('pets-screen');
+}
+
+function showSkinsMenu() {
+    document.getElementById('skins-fish-count').innerText = fishCount;
+    const list = document.getElementById('skins-list');
+    list.innerHTML = '';
+    skins.forEach(skin => {
+        let isOwned = collection.owned.includes(skin.id);
+        let isEquipped = collection.active === skin.id;
+        let card = document.createElement('div');
+        card.className = `card ${isOwned ? 'unlocked' : ''}`;
+        
+        let btnText = isEquipped ? 'Выбран' : (isOwned ? 'Выбрать' : `Купить (${skin.price} 🐟)`);
+        let btnClass = isEquipped ? 'btn-primary' : (isOwned ? 'btn' : 'btn');
+
+        card.innerHTML = `
+            <div class="card-info">
+                <div class="card-icon" style="font-size:24px;">🎨</div>
+                <div><h4>${skin.name}</h4><p>Скин котика</p></div>
+            </div>
+            <button class="btn btn-small ${btnClass}" ${isEquipped?'disabled':''}>${btnText}</button>
+        `;
+        card.querySelector('button').onclick = () => {
+            if (isOwned) {
+                collection.active = skin.id;
+            } else if (fishCount >= skin.price) {
+                fishCount -= skin.price;
+                collection.owned.push(skin.id);
+                collection.active = skin.id;
+                vault.setItem('catFishCount', fishCount);
+                showToast('🎨', 'Новый скин!', skin.name);
+            } else {
+                showToast('🐟', 'Не хватает рыбок!', `Нужно ещё ${skin.price - fishCount}`);
+                return;
+            }
+            vault.setItem('skinCollection', JSON.stringify(collection));
+            showSkinsMenu();
+        };
+        list.appendChild(card);
+    });
+    showScreen('skins-screen');
+}
+
+function showAchievementsMenu() {
+    const list = document.getElementById('ach-list');
+    list.innerHTML = '';
+    achievementsData.forEach(ach => {
+        let isUnlocked = unlockedAchievements.includes(ach.id);
+        let card = document.createElement('div');
+        card.className = `card ${isUnlocked ? 'unlocked' : ''}`;
+        card.innerHTML = `
+            <div class="card-info">
+                <div class="card-icon">${ach.icon}</div>
+                <div><h4>${ach.title}</h4><p>${ach.desc}</p></div>
+            </div>
+            <div style="font-weight:bold;color:${isUnlocked?'#00cc00':'#666'}">${isUnlocked?'✅':'🔒'}</div>
+        `;
+        list.appendChild(card);
+    });
+    showScreen('achievements-screen');
+}
+
+function showStatsMenu() {
+    const profile = getCurrentProfile() || { stats: { deaths: 0, timePlayed: 0, keysCollected: 0, totalJumps: 0 } };
+    const list = document.getElementById('stats-list');
+    list.innerHTML = `
+        <div class="card">
+            <div class="card-info">
+                <div class="card-icon">💀</div>
+                <div><h4>Смертей</h4><p>Всего за текущий забег</p></div>
+            </div>
+            <div style="font-size:20px;font-weight:bold;">${profile.stats.deaths || 0}</div>
+        </div>
+        <div class="card">
+            <div class="card-info">
+                <div class="card-icon">🔑</div>
+                <div><h4>Собрано ключей</h4><p>За все время</p></div>
+            </div>
+            <div style="font-size:20px;font-weight:bold;">${profile.stats.keysCollected || 0}</div>
+        </div>
+        <div class="card">
+            <div class="card-info">
+                <div class="card-icon">🐱</div>
+                <div><h4>Прыжков</h4><p>Общее количество</p></div>
+            </div>
+            <div style="font-size:20px;font-weight:bold;">${profile.stats.totalJumps || 0}</div>
+        </div>
+    `;
+    showScreen('stats-screen');
+}
+
 // ==========================================
-// 7. ВВОД И ЗАПУСК
+// 4. ДВИЖОК И ФИЗИКА (ГЕНЕРАЦИЯ)
 // ==========================================
+let currentLevelNum = 1;
+let maxLevel = 100;
+let levelData = null;
+let cameraX = 0, cameraY = 0;
+let gameState = 'MENU';
+let transitionTimer = 0;
+let levelTime = 0, totalRunTime = 0, lastFrameTime = 0, levelDeaths = 0;
+let accumulator = 0; const step = 1 / 120;
+let frame = 0;
+
+const player = { x: 50, y: 400, w: 34, h: 34, vx: 0, vy: 0, grounded: false, onIce: false, hasShield: false, invulnTimer: 0 };
+const held = new Set();
+let jumpBuffer = 0, edgeGrace = 0, spawnProtect = 0;
+let facingLeft = false;
+
+const colors = ['red', 'green', 'blue'];
+const loveNotesForOlya = ["Оля, ты проходишь это лучше любого про-геймера! 💖", "Каждый уровень с тобой — любимое приключение 🐾", "Ты моя самая умная и ловкая кошечка ✨", "Нашла секретик! Обнимаю тебя крепко-крепко 💕"];
+
+function overlaps(a, b) { return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
+const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+
+function generateLevel(levelNum, mode) {
+    let level = { platforms: [], spikes: [], keys: [], enemies: [], springs: [], notes: [], buttons: [], lasers: [], windZones: [], portals: [], colorBarriers: [], timedButtons: [], timedBridges: [], crates: [], kittens: [], milks: [], fishes: [], gate: { x: 0, y: 0, w: 60, h: 80, open: false }, width: 0, minY: 0, maxY: 600 };
+
+    if (mode === 'adventure') {
+        level.width = BASE_WIDTH;
+        const startY = 240;
+        level.platforms.push({ x: 320, y: startY, w: 360, h: 25, type: 'solid' });
+        let currentY = startY, lastCenterX = 500, floorPlatforms = [], floorsCount = 14 + Math.min(levelNum, 6);
+
+        for (let i = 0; i < floorsCount; i++) {
+            let stepY = 100 + Math.random() * 25; currentY += stepY;
+            let pWidth = 175 + Math.random() * 175;
+            let dir = (lastCenterX > BASE_WIDTH / 2) ? -1 : 1; if (Math.random() < 0.2) dir *= -1;
+            let offset = 180 + Math.random() * 210;
+            let px = lastCenterX + dir * offset - pWidth / 2;
+            if (px < 40) px = 40 + Math.random() * 40;
+            if (px + pWidth > BASE_WIDTH - 40) px = BASE_WIDTH - 40 - pWidth - Math.random() * 40;
+
+            let platType = 'solid', moveProps = {}, rType = Math.random();
+            if (i > 0 && i < floorsCount - 1) {
+                if (rType < 0.22) {
+                    platType = 'moving'; let axis = Math.random() < 0.75 ? 'x' : 'y';
+                    moveProps = { axis, startX: px, startY: currentY, range: axis === 'x' ? 85 : 30, speed: 1.5 + Math.random() * 0.7, dir: Math.random() < 0.5 ? 1 : -1, dx: 0, dy: 0 };
+                } else if (rType < 0.42) platType = 'ice';
+            }
+            let overlap = false;
+            for (let p of level.platforms) if (px < p.x + p.w - 10 && px + pWidth > p.x + 10 && currentY < p.y + p.h - 10 && currentY + 25 > p.y + 10) { overlap = true; break; }
+            if (overlap) { currentY -= stepY * 0.5; continue; }
+
+            let plat = { x: px, y: currentY, w: pWidth, h: 25, type: platType, ...moveProps };
+            level.platforms.push(plat); floorPlatforms.push(plat); lastCenterX = px + pWidth / 2;
+
+            if (Math.random() < 0.5) {
+                let sideW = 135 + Math.random() * 90;
+                let sideX = (px > 460) ? (40 + Math.random() * 50) : (BASE_WIDTH - 40 - sideW - Math.random() * 50);
+                if (sideX + sideW + 120 < px || px + pWidth + 120 < sideX) {
+                    level.platforms.push({ x: sideX, y: currentY + (Math.random() * 14 - 7), w: sideW, h: 20, type: 'solid' });
+                    floorPlatforms.push(level.platforms[level.platforms.length-1]);
+                }
+            }
+            if (levelNum > 1 && platType === 'solid' && level.enemies.length < 2 && Math.random() < 0.25 && pWidth > 220) level.enemies.push({ x: px + 30, y: currentY - 30, w: 30, h: 30, vx: 2, alive: true, minX: px + 5, maxX: px + pWidth - 35 });
+            if (platType === 'solid' && Math.random() < 0.25 && pWidth > 200) level.platforms.push({ x: px + pWidth * 0.25, y: currentY - 40, w: 40, h: 40, type: 'pushable', vy: 0, grounded: false });
+            if (platType === 'solid' && Math.random() < 0.22 && pWidth > 160) level.springs.push({ x: px + pWidth - 45, y: currentY - 12, w: 30, h: 12, bounceAnim: 0 });
+            if (platType === 'solid' && Math.random() < 0.22 && pWidth > 170) level.crates.push({ x: px + pWidth * 0.5 - 18, y: currentY - 36, w: 36, h: 36, broken: false, loot: Math.random() < 0.5 ? 'fish' : 'milk' });
+        }
+
+        let solidFloors = floorPlatforms.filter(p => p.type === 'solid'); if (solidFloors.length < 4) solidFloors = floorPlatforms;
+        let stepIndex = Math.max(1, Math.floor(solidFloors.length / 4));
+        for (let i = 0; i < colors.length; i++) {
+            let targetPlat = solidFloors[Math.min(solidFloors.length - 1, (i + 1) * stepIndex)];
+            level.keys.push({ x: targetPlat.x + targetPlat.w * 0.65 - 15, y: targetPlat.y - 45, w: 30, h: 30, color: colors[i], collected: false });
+        }
+        if (solidFloors.length >= 6) {
+            let bPlat = solidFloors[Math.floor(solidFloors.length * 0.6)];
+            level.colorBarriers.push({ x: bPlat.x + bPlat.w / 2 - 10, y: bPlat.y - 95, w: 20, h: 95, color: 'red', open: false });
+        }
+        let windX = (Math.random() < 0.5) ? 60 : BASE_WIDTH - 130, windY = startY + 260;
+        level.windZones.push({ x: windX, y: windY, w: 70, h: 320, particles: Array.from({ length: 12 }, () => ({ x: windX + Math.random() * 70, y: windY + Math.random() * 320, speed: 2 + Math.random() * 2 })) });
+        if (solidFloors.length >= 5) {
+            let topP = solidFloors[0], botP = solidFloors[solidFloors.length - 2];
+            level.portals.push({ inX: botP.x + 25, inY: botP.y - 36, outX: topP.x + topP.w - 60, outY: topP.y - 36, w: 36, h: 36, cooldown: 0 });
+        }
+        if (solidFloors.length >= 4) {
+            let mPlat = solidFloors[1];
+            level.timedButtons.push({ x: mPlat.x + 20, y: mPlat.y - 10, w: 45, h: 10, timer: 0 });
+            let dirBridge = (mPlat.x < BASE_WIDTH / 2) ? 1 : -1, startBridgeX = dirBridge === 1 ? (mPlat.x + mPlat.w + 30) : (mPlat.x - 120);
+            level.timedBridges.push({ x: startBridgeX, y: mPlat.y, w: 90, h: 16, active: false });
+            level.timedBridges.push({ x: startBridgeX + dirBridge * 120, y: mPlat.y - 25, w: 90, h: 16, active: false });
+        }
+        if (levelNum % 2 === 1 && solidFloors.length >= 4) level.kittens.push({ x: solidFloors[Math.floor(solidFloors.length * 0.45)].x + 25, y: solidFloors[Math.floor(solidFloors.length * 0.45)].y - 24, w: 22, h: 22, rescued: false });
+        if (solidFloors.length >= 3) level.milks.push({ x: solidFloors[Math.floor(solidFloors.length * 0.35)].x + solidFloors[Math.floor(solidFloors.length * 0.35)].w / 2 - 14, y: solidFloors[Math.floor(solidFloors.length * 0.35)].y - 32, w: 28, h: 28, collected: false });
+        for (let f = 0; f < 3; f++) level.fishes.push({ x: floorPlatforms[(f * 3 + 1) % floorPlatforms.length].x + floorPlatforms[(f * 3 + 1) % floorPlatforms.length].w / 2 - 14, y: floorPlatforms[(f * 3 + 1) % floorPlatforms.length].y - 38, w: 28, h: 28, collected: false });
+        if (solidFloors.length > 2) {
+            let notePlat = solidFloors[Math.floor(solidFloors.length / 2)];
+            level.notes.push({ x: notePlat.x + notePlat.w / 2 - 15, y: notePlat.y - 45, w: 30, h: 30, collected: false, text: loveNotesForOlya[(levelNum - 1) % loveNotesForOlya.length] });
+        }
+        let finalY = currentY + 135;
+        level.platforms.push({ x: 0, y: finalY, w: BASE_WIDTH, h: 100, type: 'solid' });
+        level.gate.x = BASE_WIDTH - 130; level.gate.y = finalY - 80;
+        level.platforms.push({ x: BASE_WIDTH - 220, y: finalY - 260, w: 220, h: 140, type: 'solid' });
+        level.lasers.push({ x: BASE_WIDTH - 210, y: finalY - 120, w: 12, h: 120, active: true });
+        level.buttons.push({ x: 300, y: finalY - 10, w: 50, h: 10, pressed: false });
+        level.platforms.push({ x: 160, y: finalY - 40, w: 40, h: 40, type: 'pushable', vy: 0, grounded: false });
+        level.maxY = finalY + 100;
+        return level;
+    }
+
+    if (mode === 'challenge') {
+        level.width = BASE_WIDTH; level.maxY = 700; 
+        level.platforms.push({ x: 400, y: 500, w: 200, h: 100, type: 'solid' });
+        let highestY = 500, solidPlatforms = [level.platforms[0]], numFloors = Math.min(20 + Math.floor(levelNum * 1.2), 60), lastPathPlatform = level.platforms[0], climbDir = Math.random() < 0.5 ? 1 : -1;
+        for (let i = 0; i < numFloors; i++) {
+            let pw = 115 + Math.random() * 25, dy = 72 + Math.random() * 10;
+            if (lastPathPlatform.x < 190) climbDir = 1; else if (lastPathPlatform.x + lastPathPlatform.w > BASE_WIDTH - 190) climbDir = -1; else if (Math.random() < 0.35) climbDir *= -1;
+            let dx = climbDir * (135 + Math.random() * 40), px = lastPathPlatform.x + lastPathPlatform.w / 2 + dx - pw / 2, py = lastPathPlatform.y - dy;
+            if (px < 50) px = 50; if (px + pw > BASE_WIDTH - 50) px = BASE_WIDTH - 50 - pw;
+            let newPlat = { x: px, y: py, w: pw, h: 20, type: 'solid' };
+            level.platforms.push(newPlat); solidPlatforms.push(newPlat); lastPathPlatform = newPlat;
+            if (py < highestY) highestY = py;
+            if (Math.random() < 0.7) {
+                let extraPw = 65 + Math.random() * 35, extraDx = -climbDir * (165 + Math.random() * 55);
+                let extraPx = newPlat.x + newPlat.w / 2 + extraDx - extraPw / 2, extraPy = py - 10 - Math.random() * 15; 
+                if (extraPx >= 50 && extraPx + extraPw <= BASE_WIDTH - 50) {
+                    let overlap = false;
+                    for (let p of level.platforms) if (extraPx < p.x + p.w + 35 && extraPx + extraPw > p.x - 35 && extraPy < p.y + p.h + 95 && extraPy + 20 > p.y - 95) { overlap = true; break; }
+                    if (!overlap) {
+                        let isGhost = Math.random() < 0.8;
+                        let extraPlat = { x: extraPx, y: extraPy, w: extraPw, h: 20, type: isGhost ? 'ghost' : 'solid' };
+                        level.platforms.push(extraPlat); if (!isGhost) solidPlatforms.push(extraPlat);
+                    }
+                }
+            }
+        }
+        let finalDy = 60 + Math.random() * 15, finalPw = 200, shiftDir = (lastPathPlatform.x > BASE_WIDTH/2) ? -1 : 1, shiftAmount = 70;
+        let finalPx = lastPathPlatform.x + lastPathPlatform.w / 2 - finalPw / 2 + (shiftDir * shiftAmount);
+        if (finalPx < 50) finalPx = 50; if (finalPx + finalPw > BASE_WIDTH - 50) finalPx = BASE_WIDTH - 50 - finalPw;
+        let finalPy = lastPathPlatform.y - finalDy, gatePlat = { x: finalPx, y: finalPy, w: finalPw, h: 20, type: 'solid' };
+        level.platforms.push(gatePlat); solidPlatforms.push(gatePlat);
+        level.gate.x = finalPx + finalPw/2 - 30; level.gate.y = finalPy - 80; if (finalPy < highestY) highestY = finalPy;
+        let midPlats = solidPlatforms.filter(p => p.y < 350 && p.y > highestY + 150);
+        let keyPlat = midPlats.length > 0 ? midPlats[Math.floor(Math.random() * midPlats.length)] : gatePlat;
+        level.keys.push({ x: keyPlat.x + keyPlat.w / 2 - 15, y: keyPlat.y - 40, w: 30, h: 30, color: 'yellow', collected: false });
+        level.minY = highestY - 300; return level;
+    }
+
+    // ОСТАЛЬНЫЕ РЕЖИМЫ
+    let levelWidth = 1000 + levelNum * 50; if (levelNum === 100) levelWidth = 3000;
+    level.platforms.push({ x: 0, y: 500, w: 300, h: 100, type: 'solid' });
+    let currentX = 300;
+    while (currentX < levelWidth - 500) {
+        let pWidth = 180 - (Math.min(levelNum, 100) * 0.5) + Math.random() * 60; if (pWidth < 100) pWidth = 100;
+        let maxGap = 70 + (Math.min(levelNum, 100) * 0.8); if (levelNum === 100) maxGap = 180;
+        let gap = maxGap * 0.4 + Math.random() * (maxGap * 0.6);
+        level.platforms.push({ x: currentX, y: 500, w: pWidth, h: 100, type: 'solid' });
+        if (levelNum > 15 && Math.random() < 0.4 && pWidth > 140) level.spikes.push({ x: currentX + 50 + Math.random() * (pWidth - 130), y: 480, w: 30, h: 20 });
+        currentX += pWidth + gap;
+    }
+    level.platforms.push({ x: currentX, y: 500, w: 400, h: 100, type: 'solid' });
+    level.gate.x = currentX + 200; level.gate.y = 420; level.width = currentX + 400;
+    let numFloat = Math.floor(levelNum / 8) + 2; if (levelNum === 100) numFloat = 30;
+    let placedPlatforms = [...level.platforms];
+    for (let i = 0; i < numFloat; i++) {
+        let placed = false, attempts = 0;
+        while (!placed && attempts < 100) {
+            attempts++;
+            let base = placedPlatforms[Math.floor(Math.random() * placedPlatforms.length)];
+            let pw = 80 + Math.random() * 60;
+            let px = base.x + base.w / 2 + (Math.random() * 2 - 1) * 130 - pw / 2;
+            let py = base.y - (40 + Math.random() * 65) - 20; 
+            if (py < 210 || px < 150 || px + pw > level.width - 400) continue; 
+            let overlap = false;
+            for (let p of level.platforms) if (px < p.x + p.w + 10 && px + pw > p.x - 10 && py < p.y + p.h + 10 && py + 20 > p.y - 10) { overlap = true; break; }
+            if (!overlap) {
+                let isGhost = (levelNum === 100 && Math.random() < 0.3);
+                let newPlat = { x: px, y: py, w: pw, h: 20, type: isGhost ? 'ghost' : 'solid' };
+                level.platforms.push(newPlat); placedPlatforms.push(newPlat); placed = true;
+                if (levelNum === 100 && Math.random() < 0.5) level.spikes.push({ x: px + 20, y: py - 20, w: 20, h: 20 });
+            }
+        }
+    }
+    let validKeyPlatforms = level.platforms.filter(p => p.x > 100 && p.x + p.w < level.width - 400 && p.type === 'solid');
+    let keyPlatform = validKeyPlatforms.length > 0 ? validKeyPlatforms[Math.floor(Math.random() * validKeyPlatforms.length)] : level.platforms[0];
+    level.keys.push({ x: keyPlatform.x + keyPlatform.w / 2 - 15, y: keyPlatform.y - 40, w: 30, h: 30, color: 'yellow', collected: false });
+    level.maxY = 700; return level;
+}
+
+function startGame(mode, startLevel = 1) {
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    document.getElementById('game-container').style.display = 'block';
+    gameMode = mode; currentLevelNum = startLevel; totalRunTime = 0; levelDeaths = 0;
+    player.hasShield = false; player.invulnTimer = 0; document.getElementById('shield-ui').style.display = 'none';
+    maxLevel = (mode === 'endless' || mode === 'endless_hardcore') ? '∞' : (mode === 'challenge' || mode === 'adventure' ? 20 : 100);
+    document.getElementById('max-level-display').innerText = maxLevel;
+    document.getElementById('timer-ui').style.display = (mode === 'endless_hardcore') ? 'block' : 'none';
+    let keyStatus = document.getElementById('key-status');
+    if (mode === 'adventure') keyStatus.innerHTML = `<span class="key-slot" id="key-red">🔴</span><span class="key-slot" id="key-green">🟢</span><span class="key-slot" id="key-blue">🔵</span>`;
+    else keyStatus.innerHTML = `<span style="font-size: 18px; color: #e60026;" id="key-status-text">Ключ не найден 🔍</span>`;
+    
+    let profile = getCurrentProfile(); if(profile) { profile.mode = mode; vault.setItem('catGameSaves', JSON.stringify(profiles)); }
+    loadLevel(currentLevelNum); gameState = 'PLAYING'; lastFrameTime = performance.now(); accumulator = 0;
+    cancelAnimationFrame(frame); frame = requestAnimationFrame(loop);
+}
+
+function loadLevel(levelNum) {
+    levelData = generateLevel(levelNum, gameMode);
+    if (gameMode === 'challenge') { player.x = 485; player.y = 470; cameraY = 0; }
+    else if (gameMode === 'adventure') { player.x = 485; player.y = 205; cameraY = 0; }
+    else { player.x = 50; player.y = 400; cameraY = 0; }
+    player.vx = 0; player.vy = 0; cameraX = 0; levelTime = 0; levelDeaths = 0;
+    document.getElementById('level-display').innerText = levelNum;
+    if (gameMode === 'adventure') ['red','green','blue'].forEach(c=>document.getElementById('key-'+c)?.classList.remove('active'));
+    else { let st = document.getElementById('key-status-text'); if(st){st.innerHTML = 'Ключ не найден 🔍'; st.style.color = '#e60026';} }
+    updateCamera();
+}
+
+function respawn() {
+    if (gameMode === 'challenge') { player.x = 485; player.y = 470; cameraY = 0; }
+    else if (gameMode === 'adventure') { player.x = 485; player.y = 205; cameraY = 0; }
+    else { player.x = 50; player.y = 400; }
+    player.vx = 0; player.vy = 0; spawnProtect = 1.0; levelTime = 0; updateCamera();
+}
+
+function handleDeath() {
+    let profile = getCurrentProfile(); if(profile) { profile.stats.deaths = (profile.stats.deaths||0) + 1; vault.setItem('catGameSaves', JSON.stringify(profiles)); }
+    levelDeaths++;
+    if (levelDeaths === 10) unlockAchievement('death_10');
+    if (gameMode === 'endless_hardcore') {
+        gameState = 'GAMEOVER'; setTimeout(() => { alert("Хардкор! Вы умерли. Прогресс сброшен."); startGame(gameMode, 1); }, 100);
+    } else respawn();
+}
+
+function tryConsumeShield() {
+    if (player.invulnTimer > 0) return true;
+    if (player.hasShield) {
+        player.hasShield = false; player.invulnTimer = 90; player.vy = -12;
+        document.getElementById('shield-ui').style.display = 'none'; showToast('🥛', 'Щит спас тебя!', 'Молочко поглотило удар!'); return true;
+    }
+    return false;
+}
+
+function updateCamera() {
+    if (gameMode === 'challenge' || gameMode === 'adventure') {
+        cameraX = 0; let targetCamY = player.y - BASE_HEIGHT * 0.5; 
+        if (gameMode === 'challenge' && targetCamY > 0) targetCamY = 0;
+        if (gameMode === 'adventure' && targetCamY < 0) targetCamY = 0;
+        if (gameMode === 'challenge' && targetCamY < levelData.minY) targetCamY = levelData.minY; 
+        if (gameMode === 'adventure' && targetCamY > levelData.maxY - BASE_HEIGHT) targetCamY = levelData.maxY - BASE_HEIGHT;
+        cameraY += (targetCamY - cameraY) * 0.1;
+    } else {
+        let targetCamX = player.x - BASE_WIDTH / 2; if (targetCamX < 0) targetCamX = 0; if (targetCamX > levelData.width - BASE_WIDTH) targetCamX = levelData.width - BASE_WIDTH;
+        cameraX += (targetCamX - cameraX) * 0.1; cameraY = 0;
+    }
+}
+
+function tick() {
+    if (spawnProtect > 0) spawnProtect -= step; if (player.invulnTimer > 0) player.invulnTimer--;
+    const wasGrounded = player.grounded; levelTime += step; totalRunTime += step;
+    let profile = getCurrentProfile(); if(profile) profile.stats.timePlayed += step;
+    if(player.grounded) edgeGrace = .08; else edgeGrace = Math.max(0, edgeGrace - step);
+    if (jumpBuffer > 0 && (player.grounded || edgeGrace > 0)) {
+        jumpBuffer = 0; edgeGrace = 0; player.vy = -790;
+        if(profile) { profile.stats.totalJumps = (profile.stats.totalJumps || 0) + 1; if(profile.stats.totalJumps >= 100) unlockAchievement('jumper'); }
+    }
+    jumpBuffer = Math.max(0, jumpBuffer - step);
+    const right = held.has('ArrowRight') || held.has('KeyD'), left = held.has('ArrowLeft') || held.has('KeyA');
+    const targetVx = (right - left) * (player.onIce ? 460 : 365), accel = player.onIce ? 4.5 : 28;
+    player.vx = (Number.isFinite(player.vx) ? player.vx : 0) + (targetVx - (Number.isFinite(player.vx) ? player.vx : 0)) * Math.min(1, accel * step);
+    if (Math.abs(player.vx) < 2 && !right && !left) player.vx = 0;
+    player.x = clamp(player.x + player.vx * step, 0, levelData.width - player.w);
+
+    if (levelData.windZones) for (let w of levelData.windZones) {
+        for (let pt of w.particles) { pt.y -= pt.speed; if (pt.y < w.y) pt.y = w.y + w.h; }
+        if (overlaps(player, w)) { player.vy -= 1200 * step; if (player.vy < -180) player.vy = -180; }
+    }
+    for (let b of levelData.platforms) if (b.type === 'moving') {
+        let oldX = b.x, oldY = b.y;
+        if (b.axis === 'x') { b.x += b.speed * b.dir; if (b.x > b.startX + b.range || b.x + b.w > BASE_WIDTH - 20) b.dir = -1; else if (b.x < b.startX - b.range || b.x < 20) b.dir = 1; }
+        else { b.y += b.speed * 0.7 * b.dir; if (b.y > b.startY + b.range) b.dir = -1; else if (b.y < b.startY - b.range) b.dir = 1; }
+        b.dx = b.x - oldX; b.dy = b.y - oldY;
+    }
+    const oldBottom = player.y + player.h;
+    player.vy += 2250 * step; if (player.vy > 1400 * step) player.vy = 1400 * step;
+    player.y += player.vy; player.grounded = false; player.onIce = false;
+
+    for (let b of levelData.platforms) {
+        if (b.type === 'ghost') continue;
+        if (player.vy >= 0 && oldBottom <= b.y + 4 && player.y + player.h >= b.y && player.x + player.w > b.x && player.x < b.x + b.w) {
+            player.y = b.y - player.h; player.vy = 0; player.grounded = true; player.onIce = (b.type === 'ice');
+            if (b.type === 'moving') { player.x = clamp(player.x + (b.dx || 0), 0, levelData.width - player.w); player.y += (b.dy || 0); }
+        }
+    }
+    for (let box of levelData.platforms) {
+        if (box.type !== 'pushable') continue;
+        box.vy = (box.vy || 0) + 2250 * step; if (box.vy > 1400 * step) box.vy = 1400 * step;
+        box.y += box.vy; box.grounded = false;
+        for (let other of levelData.platforms) {
+            if (other === box || other.type === 'ghost') continue;
+            if (overlaps(box, other) && box.vy > 0 && box.y + box.h - box.vy <= other.y + 8) {
+                box.y = other.y - box.h; box.vy = 0; box.grounded = true;
+                if (other.type === 'moving') { box.x += other.dx || 0; box.y += other.dy || 0; }
+            }
+        }
+        if (box.y > levelData.maxY + 150) { box.y = 200; box.x = 480; box.vy = 0; }
+        if (overlaps(player, box)) {
+            if (player.x < box.x) { player.x = box.x - player.w; if (player.vx > 0) box.x += player.vx * step; }
+            else { player.x = box.x + box.w; if (player.vx < 0) box.x += player.vx * step; }
+        }
+    }
+    if (player.y > levelData.maxY) return handleDeath();
+    if (levelData.springs) for (let sp of levelData.springs) {
+        if (sp.bounceAnim > 0) sp.bounceAnim--;
+        if (player.x < sp.x + sp.w && player.x + player.w > sp.x && player.y + player.h >= sp.y && player.y + player.h <= sp.y + sp.h + 10 && player.vy >= 0) {
+            player.vy = -1080; player.grounded = false; sp.bounceAnim = 15;
+        }
+    }
+    for (let h of levelData.spikes || []) if (spawnProtect <= 0 && overlaps(player, h)) { if (!tryConsumeShield()) handleDeath(); return; }
+    for (let e of levelData.enemies || []) {
+        if (!e.alive) continue; e.x += e.vx; if (e.x < e.minX || e.x + e.w > e.maxX) { e.vx *= -1; e.x += e.vx; }
+        if (overlaps(player, e)) { if (player.vy > 0 && oldBottom <= e.y + 15) { e.alive = false; player.vy = -520; } else { if (!tryConsumeShield()) handleDeath(); return; } }
+    }
+    if (levelData.kittens) for (let kit of levelData.kittens) {
+        if (!kit.rescued) { if (Math.hypot((player.x + player.w/2) - (kit.x + kit.w/2), (player.y + player.h/2) - (kit.y + kit.h/2)) < 55 && held.has('KeyE')) { kit.rescued = true; showToast('🐱', 'Котёнок спасён!', 'Теперь малыш бежит за тобой!'); } }
+        else { kit.x += ((player.x - (player.vx >= 0 ? 28 : -32)) - kit.x) * 0.12; kit.y += ((player.y + 8) - kit.y) * 0.15; }
+    }
+    if (levelData.crates) for (let cr of levelData.crates) {
+        if (cr.broken) continue;
+        if (overlaps(player, cr)) {
+            if (player.vy > 0 && oldBottom <= cr.y + 12) {
+                cr.broken = true; player.vy = -400;
+                if (cr.loot === 'fish') { fishCount++; vault.setItem('catFishCount', fishCount); showToast('🐟', 'Золотая рыбка!', 'Найдена внутри ящика!'); }
+                else { player.hasShield = true; document.getElementById('shield-ui').style.display = 'inline'; showToast('🥛', 'Мисочка молока!', 'Щит на 1 удар!'); }
+            } else { if (player.x < cr.x) player.x = cr.x - player.w; else player.x = cr.x + cr.w; }
+        }
+    }
+    if (levelData.buttons && levelData.lasers) {
+        let anyPressed = false;
+        for (let btn of levelData.buttons) {
+            btn.pressed = false;
+            for (let p of levelData.platforms) if (p.type === 'pushable' && overlaps(p, btn)) btn.pressed = true;
+            if (overlaps(player, btn)) btn.pressed = true;
+            if (btn.pressed) anyPressed = true;
+        }
+        for (let l of levelData.lasers) { l.active = !anyPressed; if (l.active && spawnProtect <= 0 && overlaps(player, l)) { if (!tryConsumeShield()) handleDeath(); return; } }
+    }
+    if (levelData.timedButtons && levelData.timedBridges) {
+        let activeTimer = 0;
+        for (let tb of levelData.timedButtons) { if (overlaps(player, tb)) tb.timer = 300; if (tb.timer > 0) { tb.timer--; if (tb.timer > activeTimer) activeTimer = tb.timer; } }
+        for (let br of levelData.timedBridges) {
+            br.active = activeTimer > 0;
+            if (br.active && player.vy >= 0 && oldBottom <= br.y + 4 && player.y + player.h >= br.y && player.x + player.w > br.x && player.x < br.x + br.w) { player.y = br.y - player.h; player.vy = 0; player.grounded = true; }
+        }
+    }
+    if (levelData.colorBarriers) for (let cb of levelData.colorBarriers) {
+        cb.open = levelData.keys.some(k => k.color === cb.color && k.collected);
+        if (!cb.open && overlaps(player, cb)) { if (player.x < cb.x) player.x = cb.x - player.w; else player.x = cb.x + cb.w; }
+    }
+    if (levelData.portals) for (let pt of levelData.portals) {
+        if (pt.cooldown > 0) pt.cooldown--;
+        if (pt.cooldown === 0 && player.x < pt.inX + pt.w && player.x + player.w > pt.inX && player.y < pt.inY + pt.h && player.y + player.h > pt.inY) {
+            player.x = pt.outX; player.y = pt.outY - 10; player.vy = -6; pt.cooldown = 60; showToast('🧶', 'Телепорт!', 'Клубочек перенёс тебя наверх!');
+        }
+    }
+    if (levelData.milks) for (let m of levelData.milks) if (!m.collected && overlaps(player, m)) { m.collected = true; player.hasShield = true; document.getElementById('shield-ui').style.display = 'inline'; showToast('🥛', 'Щит-молочко!', 'Защитит от удара!'); }
+    if (levelData.fishes) for (let f of levelData.fishes) {
+        let near = equippedPet === 'hamster' && Math.hypot(player.x - f.x, player.y - f.y) < 95;
+        if (!f.collected && (near || overlaps(player, f))) { f.collected = true; fishCount++; vault.setItem('catFishCount', fishCount); showToast('🐟', '+1 Золотая рыбка!', `Всего рыбок: ${fishCount}`); }
+    }
+    if (levelData.notes) for (let note of levelData.notes) if (!note.collected && Math.hypot((player.x + player.w/2) - (note.x + note.w/2), (player.y + player.h/2) - (note.y + note.h/2)) < 45) { note.collected = true; showToast('💌', 'Записка для Оли!', note.text); }
+    if (levelData.keys) for (let k of levelData.keys) {
+        if (k.collected) continue;
+        let fetched = equippedPet === 'fox' && Math.hypot(player.x + 17 - k.x - 12, player.y + 17 - k.y - 14) <= 64;
+        if (overlaps(player, k) || fetched) {
+            k.collected = true;
+            if (profile) { profile.stats.keysCollected = (profile.stats.keysCollected || 0) + 1; vault.setItem('catGameSaves', JSON.stringify(profiles)); }
+            if (gameMode === 'adventure') document.getElementById('key-'+k.color)?.classList.add('active');
+            else { let st = document.getElementById('key-status-text'); if(st){st.innerHTML = 'Ключ найден! 🗝️'; st.style.color = '#00cc00';} }
+        }
+    }
+    levelData.gate.open = levelData.keys.every(k => k.collected);
+    if (overlaps(player, levelData.gate)) {
+        if (levelData.gate.open) { gameState = 'TRANSITION'; transitionTimer = 60; if (levelDeaths === 0) unlockAchievement('perfect_run'); if (profile) { profile.currentLevel = currentLevelNum + 1; vault.setItem('catGameSaves', JSON.stringify(profiles)); } }
+        else { if (player.x < levelData.gate.x) player.x = levelData.gate.x - player.w; else player.x = levelData.gate.x + levelData.gate.w; }
+    }
+    if(equippedPet !== 'none') {
+        petState.x += ((player.x + 17 + (facingLeft ? 32 : -32)) - petState.x) * step * 8;
+        petState.y += ((player.y + (['parrot','owl','firefly'].includes(equippedPet) ? 0 : 25)) - petState.y) * step * 10;
+    }
+    updateCamera();
+}
+
+let petState = { x: 40, y: 400 };
+
+// ==========================================
+// 5. РЕНДЕР И ЦИКЛ
+// ==========================================
+function glyph(symbol,x,y,size) { ctx.font = size+'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(symbol,x,y); }
+
+function render() {
+    const theme = gameMode === 'challenge' ? 1 : gameMode === 'adventure' ? 2 : Math.floor((currentLevelNum-1)/5)%3;
+    const t = levelTime;
+    ctx.save(); ctx.scale(canvas.width/BASE_WIDTH, canvas.height/BASE_HEIGHT);
+    Rooftops.city(ctx, theme, cameraX, cameraY);
+    ctx.restore();
+    ctx.save(); ctx.translate(-Math.round(cameraX), -Math.round(cameraY));
+
+    for (let p of levelData.platforms) {
+        if (p.x + p.w < cameraX - 50 || p.x > cameraX + BASE_WIDTH + 50 || p.y + p.h < cameraY - 50 || p.y > cameraY + BASE_HEIGHT + 50) continue;
+        if (p.type === 'pushable') { Rooftops.box(ctx, p.x, p.y, p.w, p.h, '#d98c5f'); Rooftops.box(ctx, p.x+4, p.y+4, p.w-8, p.h-8, '#c47a4d'); }
+        else if (p.type === 'moving') { Rooftops.box(ctx, p.x, p.y, p.w, p.h, '#ffffff'); Rooftops.box(ctx, p.x+5, p.y+p.h-5, p.w-10, 5, '#cce6ff'); }
+        else if (p.type === 'ice') { Rooftops.box(ctx, p.x, p.y, p.w, p.h, '#66d9ff'); Rooftops.box(ctx, p.x, p.y, p.w, 4, '#e6f9ff'); }
+        else if (p.type === 'ghost') { ctx.fillStyle = 'rgba(200, 200, 255, 0.4)'; ctx.fillRect(p.x, p.y, p.w, p.h); }
+        else Rooftops.roof(ctx, p.x, p.y, p.w, p.h);
+    }
+    if (levelData.spikes) for (let s of levelData.spikes) { ctx.fillStyle = '#800000'; ctx.beginPath(); ctx.moveTo(s.x, s.y + s.h); ctx.lineTo(s.x + s.w / 2, s.y); ctx.lineTo(s.x + s.w, s.y + s.h); ctx.fill(); }
+    if (levelData.springs) for (let sp of levelData.springs) { let hOff = sp.bounceAnim > 0 ? -6 : 0; Rooftops.box(ctx, sp.x, sp.y + hOff, sp.w, sp.h - hOff, '#ff1a75'); }
+    if (levelData.buttons) for (let b of levelData.buttons) Rooftops.box(ctx, b.x, b.y + (b.pressed?5:0), b.w, b.h, b.pressed ? '#00cc00' : '#ffcc00');
+    if (levelData.lasers) for (let l of levelData.lasers) if (l.active) { Rooftops.box(ctx, l.x, l.y, l.w, l.h, 'rgba(255, 0, 50, 0.85)'); Rooftops.box(ctx, l.x+4, l.y, 4, l.h, '#fff'); }
+    if (levelData.windZones) for (let w of levelData.windZones) { Rooftops.box(ctx, w.x, w.y, w.w, w.h, 'rgba(255,255,255,0.1)'); ctx.fillStyle = 'rgba(255,255,255,0.7)'; for (let pt of w.particles) ctx.fillRect(pt.x, pt.y, 3, 14); }
+    if (levelData.crates) for (let cr of levelData.crates) if (!cr.broken) { Rooftops.box(ctx, cr.x, cr.y, cr.w, cr.h, '#c68c53'); Rooftops.box(ctx, cr.x+4, cr.y+4, cr.w-8, cr.h-8, '#a6713d'); }
+    if (levelData.kittens) for (let k of levelData.kittens) { Rooftops.drawCat(ctx, k.x, k.y, k.w, k.h, false, 'snow'); if(!k.rescued) { ctx.fillStyle='#fff'; ctx.font='bold 12px Arial'; ctx.textAlign='center'; ctx.fillText('[E]', k.x+k.w/2, k.y-10); } }
+    if (levelData.milks) for (let m of levelData.milks) if (!m.collected) glyph('🥛', m.x + 14, m.y + 14, 20);
+    if (levelData.fishes) for (let f of levelData.fishes) if (!f.collected) Rooftops.fish(ctx, f.x, f.y);
+    if (levelData.notes) for (let n of levelData.notes) if (!n.collected) glyph('💌', n.x + 15, n.y + 15 + Math.sin(t*4)*3, 22);
+    if (levelData.keys) for (let k of levelData.keys) if (!k.collected) {
+        ctx.shadowColor = k.color === 'red' ? '#ff0000' : (k.color === 'green' ? '#00ff00' : (k.color === 'blue' ? '#0000ff' : '#ffcc00'));
+        ctx.shadowBlur = 15; ctx.fillStyle = ctx.shadowColor; ctx.beginPath(); ctx.arc(k.x + 15, k.y + 15, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.font = 'bold 16px Arial'; ctx.textAlign = 'center'; ctx.fillText('🗝️', k.x + 15, k.y + 21);
+    }
+    if (levelData.enemies) for (let e of levelData.enemies) if (e.alive) Rooftops.drawCat(ctx, e.x, e.y, e.w, e.h, e.vx < 0, 'ember');
+    let gate = levelData.gate;
+    if (gate.x + gate.w > cameraX - 50 && gate.x < cameraX + BASE_WIDTH + 50 && gate.y + gate.h > cameraY - 50 && gate.y < cameraY + BASE_HEIGHT + 50) {
+        Rooftops.box(ctx, gate.x, gate.y, gate.w, gate.h, gate.open ? '#00cc00' : '#62495b');
+        ctx.fillStyle = '#fff'; ctx.font = '12px Arial'; ctx.textAlign = 'center'; ctx.fillText(gate.open ? 'ОТКРЫТО' : 'ЗАКРЫТО', gate.x + gate.w / 2, gate.y + gate.h / 2);
+    }
+
+    const movingLeft = held.has('ArrowLeft') || held.has('KeyA'), movingRight = held.has('ArrowRight') || held.has('KeyD');
+    if (movingLeft !== movingRight) facingLeft = movingLeft;
+    const stride = player.grounded && (movingLeft || movingRight) ? Math.abs(Math.sin(t * 16)) * 2 : 0;
+    Rooftops.drawCat(ctx, player.x - 4, player.y - 3 - stride, 40, 37 + stride, !facingLeft, collection.active, t % 4.8 > 4.55);
+    for (let item of wardrobeItems) {
+        if (item.id === 'none' || equippedItems[item.slot] !== item.id) continue;
+        const height = { head: -20, neck: 5, face: -6 }[item.slot], side = (item.id === 'flower' || item.id === 'bow') ? (facingLeft ? 8 : -8) : 0;
+        if (item.id === 'bow') glyph('🎀', player.x + 15 + side, player.y + height, 16);
+        if (item.id === 'bunny') { Rooftops.box(ctx, player.x+5, player.y-22, 6, 16, '#fff'); Rooftops.box(ctx, player.x+19, player.y-22, 6, 16, '#fff'); }
+        if (item.id === 'crown') glyph('👑', player.x + 15, player.y + height, 20);
+        if (item.id === 'scarf') Rooftops.box(ctx, player.x - 2, player.y + 22, player.w + 4, 6, '#ffcc00');
+        if (item.id === 'bowtie') glyph('🎗️', player.x + 15, player.y + height, 16);
+        if (item.id === 'glasses') glyph('🕶️', player.x + 15, player.y + height, 18);
+    }
+    if (equippedPet !== 'none') {
+        let bob = ['parrot','owl','firefly'].includes(equippedPet) ? Math.sin(t*4)*3 : 0;
+        Rooftops.drawCat(ctx, petState.x - 10, petState.y - 10 - bob, 25, 25, facingLeft, equippedPet==='fox'?'ember':'snow');
+    }
+    ctx.restore();
+    
+    if (gameState === 'TRANSITION') {
+        transitionTimer--; ctx.fillStyle = `rgba(255, 255, 255, ${1 - transitionTimer / 60})`; ctx.fillRect(0, 0, BASE_WIDTH, BASE_HEIGHT);
+        if (transitionTimer <= 0) {
+            if (currentLevelNum >= maxLevel && maxLevel !== '∞') startCutscene();
+            else { currentLevelNum++; loadLevel(currentLevelNum); gameState = 'PLAYING'; }
+        }
+    }
+}
+
+function loop(now) {
+    if (gameState !== 'PLAYING') return;
+    accumulator += lastFrameTime ? Math.min((now-lastFrameTime)/1000, 0.08) : 0; lastFrameTime = now;
+    while (accumulator >= step && gameState === 'PLAYING') { accumulator -= step; tick(); }
+    if (gameState !== 'PLAYING') return;
+    render(); frame = requestAnimationFrame(loop);
+}
+
+function startCutscene() { gameState = 'CUTSCENE'; document.getElementById('cutscene').style.display = 'flex'; }
+function closeCutscene() { document.getElementById('cutscene').style.display = 'none'; gameState = 'MENU'; showScreen('main-menu'); }
+function pauseGame() { if (gameState === 'PLAYING') { gameState = 'PAUSED'; showScreen('pause-screen'); } }
+function resumeGame() { if (gameState === 'PAUSED') { showScreen(null); document.getElementById('game-container').style.display = 'block'; gameState = 'PLAYING'; lastFrameTime = performance.now(); accumulator = 0; frame = requestAnimationFrame(loop); } }
+function exitToMenu() { gameState = 'MENU'; showScreen('main-menu'); }
+
 window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') pauseGame();
     if (e.code === 'KeyA' || e.code === 'ArrowLeft') held.add('ArrowLeft');
     if (e.code === 'KeyD' || e.code === 'ArrowRight') held.add('ArrowRight');
-    if (e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') {
-        held.add('Space');
-        if (gameState === 'PLAYING') jumpBuffer = 0.1;
-    }
+    if (e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') { held.add('Space'); if (gameState === 'PLAYING') jumpBuffer = 0.1; }
     if (e.code === 'KeyE') held.add('KeyE');
 });
 window.addEventListener('keyup', (e) => {
@@ -1429,22 +1177,8 @@ window.addEventListener('keyup', (e) => {
     if (e.code === 'KeyE') held.delete('KeyE');
 });
 
-function startCutscene() {
-    gameState = 'CUTSCENE';
-    document.getElementById('cutscene').style.display = 'flex';
-}
-function closeCutscene() {
-    document.getElementById('cutscene').style.display = 'none';
-    gameState = 'MENU';
-    showScreen('main-menu');
-}
-
 showScreen('main-menu');
-setTimeout(() => {
-    unlockAchievement('cat_lover');
-    let hour = new Date().getHours();
-    if (hour >= 0 && hour < 5) unlockAchievement('night_owl');
-}, 1000);
+setTimeout(() => { unlockAchievement('cat_lover'); if (new Date().getHours() < 5) unlockAchievement('night_owl'); }, 1000);
 </script>
 </body>
 </html>
