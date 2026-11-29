@@ -959,7 +959,7 @@ const player = { x: 0, y: 0, w: 34, h: 34, vx: 0, vy: 0, grounded: false, onIce:
 const held = new Set();
 const colors = ['red', 'green', 'blue'];
 const keyColors = ['#e64052', '#188a59', '#416ed0'];
-let jumpBuffer=0,edgeGrace=0;
+let jumpBuffer=0,edgeGrace=0,spawnProtect=0;
 let jumpQueued = false, levelTime = 0, levelDeaths = 0;
 let frame = 0, lastFrame = 0, accumulator = 0;
 const step = 1 / 120;
@@ -969,102 +969,113 @@ const overlaps = (a, b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.
 function generateLevel(n, mode) {
     const platforms = [], keys = [], fishes = [], hazards = [], springs = [], winds = [];
     const vertical = mode === 'challenge' || mode === 'adventure';
-    const tier = n < 11 ? 1 : n < 31 ? 2 : 3;          // сложность по номеру уровня
-    const count = vertical ? (8 + Math.min(6, Math.floor(n / 6))) : (10 + Math.min(8, Math.floor(n / 5)));
+    const tier = n < 11 ? 1 : n < 31 ? 2 : 3;
+    const count = vertical ? (9 + Math.min(5, Math.floor(n / 6))) : (10 + Math.min(6, Math.floor(n / 5)));
     const hard = tier >= 2, brutal = tier >= 3;
 
-    // стартовая платформа: широкая, внизу, по центру — прыжок с неё всегда полный
-    platforms.push({ x: 340, y: 432, w: 220, h: 24, type: 'roof' });
+    platforms.push({ x: 380, y: 432, w: 220, h: 24, type: 'roof' });
 
-    const place = (prev, i, layout) => {
+    const place = (prev, i) => {
         const wave = Math.sin(n * 1.7 + i * 2.3), alt = Math.cos(n * 1.1 + i * 1.9);
-        const w = 150 + Math.round((1 + wave) * 22) + (brutal ? -12 : 0);   // уже = сложнее
-        let x = 0, y = 0, up = 0;
-        const roll = Math.random();
-        const climb = prev.y > 420 ? true : prev.y < 220 ? false : (i < count * 0.62) ? true
-                    : (vertical && roll < 0.34) ? true : roll < 0.22;
-        if (climb) {                                  // подъём: малый сдвиг по X — всегда допрыгиваем
-            up = 62 + Math.round(Math.random() * (brutal ? 42 : hard ? 34 : 22));
-            y = prev.y - up;
-            x = prev.x + Math.round((Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 110));
-        } else if (!vertical && roll < 0.30 && i > 2) { // каскад вниз — большой шаг вправо
-            y = prev.y + 46 + Math.round(Math.random() * (brutal ? 64 : 40));
-            x = prev.x + prev.w + 120 + Math.round((wave + 1) * 30);
-        } else if (roll < 0.46 && i > 2) {             // карман слева — возврат назад
-            y = prev.y - 10 + Math.round(Math.random() * 50);
-            x = prev.x - w - 46 - Math.round(Math.random() * 70);
-        } else {                                       // обычный шаг
-            y = prev.y - 20 + Math.round(wave * 36 + alt * 16);
-            x = prev.x + prev.w + 90 + Math.round((wave + 1) * 20);
-        }
-        // жёсткие гарантии достижимости: подъём ≤ 104, падение ≤ 118, горизонт ≤ 300
-        if (y < prev.y && prev.y - y > 104) y = prev.y - 104;
-        if (y > prev.y && y - prev.y > 118) y = prev.y + 118;
-        if (Math.abs(x - prev.x) > 300) x = prev.x + (x > prev.x ? 300 : -300);
-        if (x < 30) x = 30; if (x + w > 970) x = 970 - w;
-        if (y < 18) y = 18; if (y > 560) y = 560;
+        const w = 150 + Math.round((1 + wave) * 20) - (brutal ? 14 : 0);
+        let x = 0, y = 0;
 
-        let overlap = false;
-        for (const p of platforms) {
-            if (x < p.x + p.w + 14 && x + w > p.x - 14 && y < p.y + p.h + 34 && y + 24 > p.y - 34) { overlap = true; break; }
+        if (vertical) {
+            // строгая сетка из 6 полос: x гарантированно разный у соседей, наложение невозможно
+            const prevLane = Math.max(0, Math.min(5, Math.round((prev.x - 110) / 156)));
+            const lane = (prevLane + 1 + Math.floor(Math.random() * 4)) % 6;
+            x = 110 + lane * 156;
+            const descent = prev.y < 230 || i >= count * 0.60;
+            y = prev.y - (descent ? 0 : 55 + Math.round(Math.random() * 35));   // подъём ≤ 90
+            if (!descent) { /* подъём */ }
+            else y = prev.y + 45 + Math.round(Math.random() * 40);             // спуск  ≤ 85
+            if (y < 18) { y = prev.y + 50 + Math.round(Math.random() * 35); }
+            if (y > 560) y = 560;
+        } else {
+            // ОБЫЧНЫЙ режим: только вправо, никогда назад — конец уровня всегда правее спавна
+            const upPx = 30 + Math.round(Math.random() * (brutal ? 62 : hard ? 52 : 42));   // ≤ 92 вверх
+            const isUp = prev.y > 415 ? true : prev.y < 230 ? false : i < count * 0.60;
+            y = isUp ? prev.y - upPx : prev.y + 40 + Math.round(Math.random() * (brutal ? 60 : 42));
+            const gap = isUp && upPx > 38 ? 70 + Math.round(Math.random() * 85)          // подъём → узкий шаг
+                      : isUp ? 90 + Math.round(Math.random() * 150)
+                      : 110 + Math.round(Math.random() * (brutal ? 220 : 170));        // спуск → широкий шаг
+            x = prev.x + prev.w + gap;
+            if (y < 18) y = 18; if (y > 560) y = 560;
         }
-        if (overlap) { x += 26; if (x + w > 970) x = 30; }   // аварийный сдвиг, всегда сходится
-        return { x, y, w, h: 24, type: 'roof' };
+
+        let tries = 0;
+        while (tries++ < 60) {
+            let bad = false;
+            for (const p of platforms) {
+                if (x < p.x + p.w + 16 && x + w > p.x - 16 && y < p.y + p.h + 36 && y + 24 > p.y - 36) { bad = true; break; }
+            }
+            if (!bad) return { x, y, w, h: 24, type: 'roof' };
+            x += 24; if (x + w > 970) x = 60;
+        }
+        // финал: всегда правее и ниже предыдущей — свободно по построению
+        return { x: Math.min(970 - w, prev.x + prev.w + 80), y: Math.min(560, prev.y + 62), w, h: 24, type: 'roof' };
     };
 
+    let firstClimb = 0;
     for (let i = 1; i < count; i++) {
         const prev = platforms[i - 1];
-        const p = place(prev, i, 'default');
-        // типы платформ: лёд на спусках, движущиеся — со 2-го тира
-        if (p.y > prev.y && hard && Math.random() < 0.5) p.type = 'ice';
-        else if (i > 1 && i < count - 2 && brutal && Math.random() < 0.34) { p.type = 'moving'; p.origin = p.x; p.seed = i * 7.3; }
-        else if (i > 1 && i < count - 2 && hard && Math.random() < 0.22) p.type = 'ice';
+        const p = place(prev, i);
+        if (!firstClimb && p.y < prev.y) firstClimb = i;
 
-        if (p.y > prev.y + 30 && brutal && Math.random() < 0.6) {   // тёплый воздух над подъёмом
+        if ((p.y > prev.y && Math.random() < (hard ? 0.55 : tier === 1 ? 0.30 : 0.2)) ||
+            (i > 1 && i < count - 2 && hard && Math.random() < 0.20)) p.type = 'ice';
+        else if (i > 1 && i < count - 2 && brutal && Math.random() < 0.30) { p.type = 'moving'; p.origin = p.x; p.seed = i * 7.3; }
+
+        if ((tier === 1 && i === firstClimb) || (p.y > prev.y + 25 && Math.random() < (brutal ? 0.6 : hard ? 0.45 : 0.35))) {
             winds.push({ x: p.x - 26, y: p.y - 86, w: p.w + 52, h: 86 });
-            if (Math.random() < 0.5) springs.push({ x: p.x + p.w / 2 - 13, y: p.y - 28, w: 26, h: 28, bounce: 0 });
-        }
-        if (p.type === 'roof' && i > 2 && i < count - 2 && Math.random() < (brutal ? 0.5 : hard ? 0.3 : 0)) {
-            const side = Math.random() < 0.5;
-            hazards.push({ x: p.x + (side ? 4 : p.w - 22), y: p.y - 18, w: 18, h: 18, type: 'spike', dead: false, origin: p.x });
-        }
-        if (brutal && i > 3 && i < count - 3 && Math.random() < 0.26 && hazards.length < 6) {
-            hazards.push({ x: p.x + 20 + Math.random() * (p.w - 60), y: p.y - 22, w: 22, h: 20, type: 'ghost', dead: false, origin: p.x + 10 });
+            if (tier === 1 && i === firstClimb) springs.push({ x: p.x + p.w / 2 - 13, y: p.y - 28, w: 26, h: 28, bounce: 0 });
+            else if (Math.random() < 0.55) springs.push({ x: p.x + p.w / 2 - 13, y: p.y - 28, w: 26, h: 28, bounce: 0 });
         }
         platforms.push(p);
     }
 
-    // три ключа — по одному каждого цвета, на разных платформах, не стартовая и не последняя
-    const keySpots = [2, Math.min(2, count - 3), Math.max(3, Math.floor(count / 2)), Math.max(4, count - 2)];
-    for (let c = 0; c < 3; c++) {
-        const idx = keySpots[c];
-        const kp = platforms[idx] || platforms[Math.min(idx, platforms.length - 1)];
-        const frac = [0.28, 0.55, 0.80][c];
-        keys.push({ x: kp.x + frac * (kp.w - 28) - 12, y: kp.y - 26, w: 24, h: 28, color: c, taken: false });
-    }
-    // рыбки — на средних платформах
-    for (let f = 0; f < Math.min(3, count - 4); f++) {
-        const fp = platforms[3 + f * Math.max(1, Math.floor((count - 6) / 3))];
-        fishes.push({ x: fp.x + 30 + f * 40, y: fp.y - 22, w: 22, h: 16, id: n * 100 + f, taken: false });
+    // последняя платформа — внизу справа: ворота всегда внизу, не «на спавне»
+    const L = platforms.length;
+    const e = platforms[L - 1], ep = platforms[L - 2];
+    e.y = 430; e.x = Math.min(880, Math.max(620, ep.x + ep.w + 80)); e.type = 'roof';
+
+    // шипы: только на краю (16px у левого торца), i>4, не на льду/последней, максимум 4
+    if (hard) {
+        const roofs = platforms.map((p, i) => ({ p, i })).filter(o => o.p.type === 'roof' && o.i > 4 && o.i < L - 2 && o.p.w >= 140);
+        const want = brutal ? 4 : 3;
+        for (let s = 0; s < want && s < roofs.length; s++) {
+            const o = roofs[s];
+            hazards.push({ x: o.p.x + 3, y: o.p.y - 17, w: 16, h: 17, type: 'spike', dead: false, origin: o.p.x });
+        }
     }
 
-    const end = platforms[platforms.length - 1];
-    // последняя платформа всегда внизу и без шипов — ворота там
-    if (end.y < 360) { const last = platforms.pop(); last.y = 430; platforms.push(last); }
-    const tail = platforms[platforms.length - 1];
+    const keySlots = [2, Math.max(3, Math.floor(L / 2)), Math.max(4, L - 2)];
+    for (let c = 0; c < 3; c++) {
+        const kp = platforms[keySlots[c]] || platforms[L - 1];
+        const frac = [0.25, 0.55, 0.82][c];
+        keys.push({ x: clamp(kp.x + frac * (kp.w - 28), 30, 940), y: kp.y - 26, w: 24, h: 28, color: c, taken: false });
+    }
+    const fishStep = Math.max(1, Math.floor((count - 6) / 3));
+    for (let f = 0; f < Math.min(3, count - 4); f++) {
+        const fp = platforms[3 + f * fishStep];
+        fishes.push({ x: clamp(fp.x + 26 + f * 36, 30, 940), y: fp.y - 22, w: 22, h: 16, id: n * 100 + f, taken: false });
+    }
+
+    const maxX = Math.max(...platforms.map(p => p.x + p.w));
+    const minY = Math.min(...platforms.map(p => p.y)), maxY = Math.max(...platforms.map(p => p.y));
     return {
         platforms, keys, fishes, hazards, springs, winds,
-        gate: { x: tail.x + tail.w - 70, y: tail.y - 68, w: 48, h: 68 },
-        width: vertical ? 1000 : tail.x + tail.w + 60,
-        top: Math.min(0, tail.y - 300),
-        bottom: Math.max(620, tail.y + 200)
+        gate: { x: clamp(e.x + e.w - 70, 40, maxX - 60), y: Math.max(14, e.y - 68), w: 48, h: 68 },
+        width: maxX + 60,                       // ← стена больше не режет путь справа
+        top: minY - 160,
+        bottom: Math.max(620, maxY + 200)
     };
 }
 
 function respawn() {
     const p = levelData.platforms[0];
     Object.assign(player,{x:p.x+20,y:p.y-player.h,vx:0,vy:0,grounded:true,onIce:false});
-    jumpQueued = false;jumpBuffer=edgeGrace=0;
+    jumpQueued = false;jumpBuffer=edgeGrace=0;spawnProtect=1.4;
     petState.x=player.x+5;petState.y=player.y+22;
     updateCamera();
 }
@@ -1185,6 +1196,7 @@ function finishLevel() {
     }
 }
 function die(fell) {
+    if (spawnProtect > 0) { respawn(); return; }
     if (fell && equippedPet === 'turtle' && !petFallSaveUsed) {
         cue('save');speakLine('rescue');
         petFallSaveUsed = getCurrentProfile().turtleUsed = true;
@@ -1206,6 +1218,8 @@ function die(fell) {
 }
 function tick() {
     advanceParticles();
+    if (spawnProtect > 0) spawnProtect -= step;
+    if (spawnProtect > 0 && player.y > levelData.bottom) { respawn(); return; }
     const wasGrounded = player.grounded;
     const p = getCurrentProfile(), stats = p.stats;
     p.levelTime = levelTime += step;
@@ -1276,7 +1290,7 @@ function tick() {
     if (levelData.springs) {
         for (const sp of levelData.springs) {
             if (sp.bounce > 0) sp.bounce = Math.max(0, sp.bounce - step);
-            if (player.vy >= 0 && overlaps(player, sp)) {
+            if (player.vy > 240 && overlaps(player, sp)) {
                 player.vy = -1080;
                 player.grounded = false;
                 sp.bounce = 0.25;
@@ -1291,7 +1305,7 @@ function tick() {
     
     // Коллизии с шипами и злыми котиками
     for (const h of levelData.hazards) {
-        if (h.dead) continue;
+        if (h.dead || spawnProtect > 0) continue;
         if (h.type !== 'spike') h.x = h.origin + Math.sin(levelTime * 2) * 34;
         if (!overlaps(player, h)) continue;
         if (h.type === 'cat' && player.vy > 0 && oldBottom <= h.y + 3) {
@@ -1375,9 +1389,9 @@ function render() {
             b.y+35<cameraY || b.y>cameraY+canvas.height/Number(settings.zoom))continue;
         Rooftops.roof(ctx,b.x,b.y,b.w,b.h);
         if (b.type === 'ice') {
-            box(b.x, b.y, b.w, 4, '#9fd8e8');
-            for (let gl = 0; gl < b.w; gl += 18)
-                box(b.x + gl + 4, b.y + 1, 6, 2, '#d6f4ff');
+            box(b.x, b.y - 2, b.w, 11, '#7ff0ff');
+            box(b.x, b.y, b.w, 3, '#ffffff');
+            for (let gl = 0; gl < b.w; gl += 16) box(b.x + gl + 3, b.y + 1, 7, 2, '#d6f4ff');
         }
         if (b.type === 'moving') {
             box(b.x, b.y, b.w, 3, '#a893c8');
@@ -1388,16 +1402,18 @@ function render() {
         }
     }
     for (const sp of levelData.springs || []) {
-        box(sp.x, sp.y, sp.w, 3, '#5e9e6a');
-        for (let v = 0; v < 3; v++) box(sp.x + 4 + v * 6, sp.y - 4, 4, 2, '#7bb886');
-        box(sp.x + sp.w / 2 - 3, sp.y - 7, 6, 3, '#ffe2a6');
+        ctx.globalAlpha = .30; ctx.fillStyle = '#b6ff57'; ctx.fillRect(sp.x - 5, sp.y - 9, sp.w + 10, sp.h + 16); ctx.globalAlpha = 1;
+        box(sp.x, sp.y - 5, sp.w, 13, '#b6ff57');
+        box(sp.x + sp.w / 2 - 3, sp.y - 8, 6, 3, '#ffe2a6');
+        for (let v = 0; v < 3; v++) box(sp.x + 4 + v * 6, sp.y - 7, 4, 2, '#7bb886');
     }
     for (const w of levelData.winds || []) {
-        ctx.globalAlpha = .35;
-        for (let z = 0; z < 5; z++) {
-            const zx = w.x + 6 + z * 8 + Math.sin(t * 2 + z) * 4;
-            box(zx, w.y + w.h - 8 - z * 30, 3, 18, '#ffe3a0');
-            box(zx - 2, w.y + w.h - 2 - z * 30, 7, 2, '#ffcf7a');
+        glyph('▲', w.x + w.w / 2, w.y - 12, 16);
+        ctx.globalAlpha = .75;
+        for (let z = 0; z < 9; z++) {
+            const zx = w.x + 3 + z * Math.max(1, Math.floor(w.w / 9)) + Math.sin(t * 2 + z) * 5;
+            box(zx, w.y + w.h - 6 - z * Math.max(1, Math.floor(w.h / 9)), 4, 20, '#ffb347');
+            box(zx - 2, w.y + w.h - z * Math.max(1, Math.floor(w.h / 9)), 8, 3, '#ff8c3d');
         }
         ctx.globalAlpha = 1;
     }
@@ -1433,12 +1449,17 @@ function render() {
             box(h.x+16,h.y+18,4,4,'#dacaf2');box(h.x+7,h.y+9,3,4,'#483a64');box(h.x+15,h.y+9,3,4,'#483a64');
         } else if(h.type==='cat') Rooftops.drawCat(ctx,h.x-2,h.y-6,30,28,Math.cos(levelTime*2)<0,'ember');
         else {
-            for (let j=0;j<2;j++) {
-                ctx.fillStyle='#42354d';
-                const x=h.x+j*13;
-                ctx.beginPath(); ctx.moveTo(x,h.y+h.h); ctx.lineTo(x+7,h.y);
-                ctx.lineTo(x+14,h.y+h.h); ctx.fill();
-                box(x+6,h.y+7,2,9,'#ffb792');
+            const pulse = .65 + .35 * Math.sin(t * 5 + h.x);
+            ctx.globalAlpha = pulse;
+            box(h.x - 3, h.y - 4, 22, 22, '#ff5a5a');
+            box(h.x + 4, h.y - 6, 14, 3, '#ffb347');
+            ctx.globalAlpha = 1;
+            for (let j = 0; j < 2; j++) {
+                ctx.fillStyle = '#ff2a2a';
+                const x = h.x + j * 13;
+                ctx.beginPath(); ctx.moveTo(x, h.y + h.h); ctx.lineTo(x + 7, h.y);
+                ctx.lineTo(x + 14, h.y + h.h); ctx.fill();
+                box(x + 6, h.y + 3, 2, 11, '#ffb347');
             }
         }
     }
