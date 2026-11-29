@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Котик Паркур: Ultimate Edition</title>
     <style>
-        /* =========================================
-           CSS ИЗ ПЕРВОЙ ВЕРСИИ (КРАСИВЫЙ ИНТЕРФЕЙС)
-           ========================================= */
         :root{color-scheme:dark;--night:#201e32;--panel:#353048;--edge:#5e536b;--cream:#fff0d8;--peach:#ffad90;--gold:#ffe2a6;font-family:"Nunito","Trebuchet MS",Arial,sans-serif;color:var(--cream)}
         *{box-sizing:border-box}body{margin:0;background:#191828;min-height:100dvh;display:grid;place-items:center;overflow:hidden}
         .screen,#cutscene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow:auto;padding:clamp(16px,4vh,42px) 18px;background:radial-gradient(ellipse at 72% 20%,#433247 0,transparent 52%),linear-gradient(150deg,#252238,#1d1b2c);z-index:10}
@@ -21,7 +18,7 @@
         .cover-frame{position:relative;overflow:hidden;border:2px solid #8b7381;border-bottom:5px solid #665467;border-radius:16px;box-shadow:0 18px 46px #1713217a;line-height:0;background:#886686}.cover-frame canvas{width:100%;aspect-ratio:5/3;image-rendering:pixelated}
         .menu-links{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-top:20px;border-top:1px solid #544757}.nav-tile{display:flex;align-items:center;gap:12px;text-align:left;padding:15px 14px;background:#302b40;font-size:15px}.nav-tile i{font-style:normal;color:var(--peach);font-size:22px;min-width:24px;text-align:center}
         
-        #game-container{position:relative;display:none;line-height:1}#gameCanvas{display:block;image-rendering:pixelated}#ui,#timer-ui,#pause-btn,#touch-controls{position:absolute;z-index:2}
+        #game-container{position:relative;display:none;line-height:1}#gameCanvas{display:block;image-rendering:pixelated}#ui,#timer-ui,#pause-btn{position:absolute;z-index:2}
         #ui,#timer-ui{top:10px;background:#292438ed;border:1px solid #9e8794;border-radius:10px;color:var(--cream);padding:8px 12px;font-size:15px;font-weight:800;pointer-events:none}#ui{left:10px}#timer-ui{right:66px;font-variant-numeric:tabular-nums}
         #key-status{display:flex;gap:5px;margin-top:6px}.key-slot{border:1px solid #847487;border-radius:3px;width:14px;height:7px;background:#534858;font-size:0}.key-slot.active{background:var(--key);border-color:white}#key-red{--key:#ff767f}#key-green{--key:#6dedab}#key-blue{--key:#80bfff}
         #pause-btn{top:10px;right:10px;padding:7px 12px}#pause-screen{display:none;background:#211d30e8}
@@ -44,7 +41,6 @@
 
     <div id="toast-container"></div>
 
-    <!-- МЕНЮ -->
     <div id="main-menu" class="screen">
         <main class="menu-layout">
             <header class="menu-tools" style="grid-column:1/-1;display:flex;justify-content:flex-end;padding-bottom:20px;">
@@ -71,21 +67,26 @@
         </main>
     </div>
 
-    <!-- ЭКРАНЫ -->
     <div id="mode-screen" class="screen" style="display:none;">
         <h2>Выберите режим</h2>
         <button class="btn mode-btn" onclick="startGame('normal')"><strong>Обычный (100 уровней)</strong><small>Классический паркур с 3 ключами</small></button>
-        <button class="btn mode-btn" onclick="startGame('adventure')"><strong>Приключение (Спуск) 🗺️</strong><small>Враги, лазеры, порталы, ящики и движущиеся платформы</small></button>
+        <button class="btn mode-btn" onclick="startGame('adventure')"><strong>Приключение (Спуск) 🗺️</strong><small>Враги, лазеры, порталы, ящики, ветер</small></button>
         <button class="btn mode-btn" onclick="startGame('challenge')"><strong>Челлендж (Вертикальный) 👻</strong><small>Подъем вверх по призрачным платформам</small></button>
         <button class="btn mode-btn" onclick="startGame('endless')"><strong>Бесконечный 🌌</strong><small>Уровни генерируются до бесконечности</small></button>
         <button class="btn mode-btn" onclick="startGame('endless_hardcore')"><strong>Бесконечный Хардкор 🔥</strong><small>Смерть = рестарт с 1 уровня</small></button>
         <button class="btn" style="margin-top:20px;" onclick="backToMain()">Назад</button>
     </div>
 
+    <div id="wardrobe-screen" class="screen" style="display:none;">
+        <h2>Гардероб Котика 🐾</h2>
+        <p style="color:var(--gold); font-size:22px; margin-top:0;">Золотых рыбок: <span id="wardrobe-fish-count">0</span> 🐟</p>
+        <div class="scroll-area" id="wardrobe-list" style="width: 100%; max-width: 600px; max-height: 55vh;"></div>
+        <button class="btn" style="margin-top: 20px;" onclick="backToMain()">Назад</button>
+    </div>
+
     <div id="pause-screen" class="screen">
         <h2>Пауза</h2><p>Собери ключи и доберись до ворот.</p><p class="keyboard-help">A/D или ← → — бег · W/Пробел/↑ — прыжок · E — взаимодействие</p>
         <button class="btn" onclick="resumeGame()">Продолжить</button>
-        <button class="btn" onclick="showSettings()">Настройки</button>
         <button class="btn" onclick="exitToMenu()">Выйти в меню</button>
     </div>
 
@@ -145,10 +146,11 @@ const wardrobeItems = [
     { id: 'none',    slot: 'head', icon: '🐱', name: 'Без шапочки',        price: 0,    desc: 'Классический милый котик' },
     { id: 'bow',     slot: 'head', icon: '🎀', name: 'Розовый бантик',     price: 10,   desc: 'Очень идёт милым кошечкам' },
     { id: 'bunny',   slot: 'head', icon: '🐰', name: 'Ушки зайки',         price: 20,   desc: 'Длинные белые ушки' },
-    { id: 'hat',     slot: 'head', icon: '🎩', name: 'Шапочка с помпоном', price: 12,   desc: 'Тёплая шапочка' },
     { id: 'crown',   slot: 'head', icon: '👑', name: 'Корона принцессы',   price: 1000, desc: 'Для главной чемпионки Оли' },
+    { id: 'none',    slot: 'neck', icon: '🚫', name: 'Без шарфика',        price: 0,    desc: 'Свободная шея' },
     { id: 'scarf',   slot: 'neck', icon: '🧣', name: 'Уютный шарфик',      price: 50,   desc: 'Тёплый зимний шарф' },
     { id: 'bowtie',  slot: 'neck', icon: '🎗️', name: 'Галстук-бабочка',    price: 8,    desc: 'Котик-джентльмен' },
+    { id: 'none',    slot: 'face', icon: '🚫', name: 'Без очков',          price: 0,    desc: 'Открытый взгляд' },
     { id: 'glasses', slot: 'face', icon: '🕶️', name: 'Солнечные очки',     price: 18,   desc: 'Самый стильный котик' }
 ];
 
@@ -352,7 +354,7 @@ function refreshMenu(){
 setInterval(() => { if(!document.hidden && document.getElementById('main-menu').style.display !== 'none') Rooftops.poster(performance.now()/1000); }, 100);
 
 // ==========================================
-// 3. ДВИЖОК УРОВНЕЙ (ИЗ 2-Й ВЕРСИИ)
+// 3. ДВИЖОК УРОВНЕЙ (ГЕНЕРАЦИЯ ИЗ 2-Й ВЕРСИИ)
 // ==========================================
 let currentLevelNum = 1;
 let maxLevel = 100;
@@ -389,10 +391,18 @@ const keyColors = ['#e64052', '#188a59', '#416ed0'];
 function overlaps(a, b) { return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 
-function generateLevel(n, mode) {
-    let level = { platforms: [], spikes: [], keys: [], enemies: [], springs: [], notes: [], buttons: [], lasers: [], windZones: [], portals: [], colorBarriers: [], timedButtons: [], timedBridges: [], crates: [], kittens: [], milks: [], fishes: [], gate: { x: 0, y: 0, w: 60, h: 80, open: false }, width: 0, minY: 0, maxY: 600 };
+// --- ВСТАВЛЕНА ФУНКЦИЯ ГЕНЕРАЦИИ ИЗ 2-Й ВЕРСИИ ---
+function generateLevel(levelNum, mode) {
+    let level = {
+        platforms: [], spikes: [], keys: [], enemies: [],
+        springs: [], notes: [], buttons: [], lasers: [],
+        windZones: [], portals: [], colorBarriers: [],
+        timedButtons: [], timedBridges: [], crates: [],
+        kittens: [], milks: [], fishes: [],
+        gate: { x: 0, y: 0, w: 60, h: 80, open: false },
+        width: 0, minY: 0, maxY: 600
+    };
 
-    // === РЕЖИМ ПРИКЛЮЧЕНИЕ (СПУСК) ===
     if (mode === 'adventure') {
         level.width = BASE_WIDTH;
         const startY = 240;
@@ -401,7 +411,7 @@ function generateLevel(n, mode) {
         let currentY = startY;
         let lastCenterX = 500;
         let floorPlatforms = [];
-        let floorsCount = 14 + Math.min(n, 6);
+        let floorsCount = 14 + Math.min(levelNum, 6);
 
         for (let i = 0; i < floorsCount; i++) {
             let stepY = 100 + Math.random() * 25;
@@ -417,17 +427,32 @@ function generateLevel(n, mode) {
             if (px < 40) px = 40 + Math.random() * 40;
             if (px + pWidth > BASE_WIDTH - 40) px = BASE_WIDTH - 40 - pWidth - Math.random() * 40;
 
-            let platType = 'solid', moveProps = {}, rType = Math.random();
+            let platType = 'solid';
+            let moveProps = {};
+            let rType = Math.random();
 
             if (i > 0 && i < floorsCount - 1) {
                 if (rType < 0.22) {
                     platType = 'moving';
                     let axis = Math.random() < 0.75 ? 'x' : 'y';
-                    moveProps = { axis, startX: px, startY: currentY, range: axis === 'x' ? 85 : 30, speed: 1.5 + Math.random() * 0.7, dir: Math.random() < 0.5 ? 1 : -1, dx: 0, dy: 0 };
-                } else if (rType < 0.42) { platType = 'ice'; }
+                    moveProps = {
+                        axis: axis, startX: px, startY: currentY,
+                        range: axis === 'x' ? 85 : 30, speed: 1.5 + Math.random() * 0.7,
+                        dir: Math.random() < 0.5 ? 1 : -1, dx: 0, dy: 0
+                    };
+                } else if (rType < 0.42) {
+                    platType = 'ice';
+                }
             }
 
-            let plat = { x: px, y: currentY, w: pWidth, h: 20, type: platType, ...moveProps };
+            // Проверка на наложение с другими платформами
+            let overlap = false;
+            for (let p of level.platforms) {
+                if (px < p.x + p.w - 10 && px + pWidth > p.x + 10 && currentY < p.y + p.h - 10 && currentY + 25 > p.y + 10) { overlap = true; break; }
+            }
+            if (overlap) { currentY -= stepY * 0.5; continue; } // Сдвигаем если наложилось
+
+            let plat = { x: px, y: currentY, w: pWidth, h: 25, type: platType, ...moveProps };
             level.platforms.push(plat);
             floorPlatforms.push(plat);
             lastCenterX = px + pWidth / 2;
@@ -437,21 +462,36 @@ function generateLevel(n, mode) {
                 let sideX = (px > 460) ? (40 + Math.random() * 50) : (BASE_WIDTH - 40 - sideW - Math.random() * 50);
                 if (sideX + sideW + 120 < px || px + pWidth + 120 < sideX) {
                     let sidePlat = { x: sideX, y: currentY + (Math.random() * 14 - 7), w: sideW, h: 20, type: 'solid' };
-                    level.platforms.push(sidePlat); floorPlatforms.push(sidePlat);
+                    level.platforms.push(sidePlat);
+                    floorPlatforms.push(sidePlat);
                 }
             }
 
-            if (n > 1 && platType === 'solid' && level.enemies.length < 2 && Math.random() < 0.25 && pWidth > 220) {
-                level.enemies.push({ x: px + 30, y: currentY - 30, w: 30, h: 30, vx: 2, alive: true, minX: px + 5, maxX: px + pWidth - 35 });
+            if (levelNum > 1 && platType === 'solid' && level.enemies.length < 2 && Math.random() < 0.25 && pWidth > 220) {
+                level.enemies.push({ 
+                    x: px + 30, y: currentY - 30, w: 30, h: 30, 
+                    vx: 2, alive: true, minX: px + 5, maxX: px + pWidth - 35 
+                });
             }
+
             if (platType === 'solid' && Math.random() < 0.25 && pWidth > 200) {
-                level.platforms.push({ x: px + pWidth * 0.25, y: currentY - 40, w: 40, h: 40, type: 'pushable', vy: 0, grounded: false });
+                level.platforms.push({ 
+                    x: px + pWidth * 0.25, y: currentY - 40, w: 40, h: 40, 
+                    type: 'pushable', vy: 0, grounded: false 
+                });
             }
+
             if (platType === 'solid' && Math.random() < 0.22 && pWidth > 160) {
-                level.springs.push({ x: px + pWidth - 45, y: currentY - 12, w: 30, h: 12, bounceAnim: 0 });
+                level.springs.push({
+                    x: px + pWidth - 45, y: currentY - 12, w: 30, h: 12, bounceAnim: 0
+                });
             }
+
             if (platType === 'solid' && Math.random() < 0.22 && pWidth > 170) {
-                level.crates.push({ x: px + pWidth * 0.5 - 18, y: currentY - 36, w: 36, h: 36, broken: false, loot: Math.random() < 0.5 ? 'fish' : 'milk' });
+                level.crates.push({
+                    x: px + pWidth * 0.5 - 18, y: currentY - 36, w: 36, h: 36,
+                    broken: false, loot: Math.random() < 0.5 ? 'fish' : 'milk'
+                });
             }
         }
 
@@ -462,50 +502,86 @@ function generateLevel(n, mode) {
         for (let i = 0; i < colors.length; i++) {
             let idx = Math.min(solidFloors.length - 1, (i + 1) * stepIndex);
             let targetPlat = solidFloors[idx];
-            level.keys.push({ x: targetPlat.x + targetPlat.w * 0.65 - 15, y: targetPlat.y - 45, w: 30, h: 30, color: colors[i], collected: false });
+            level.keys.push({
+                x: targetPlat.x + targetPlat.w * 0.65 - 15,
+                y: targetPlat.y - 45,
+                w: 30, h: 30, color: colors[i], collected: false
+            });
         }
 
         if (solidFloors.length >= 6) {
             let bPlat = solidFloors[Math.floor(solidFloors.length * 0.6)];
-            level.colorBarriers.push({ x: bPlat.x + bPlat.w / 2 - 10, y: bPlat.y - 95, w: 20, h: 95, color: 'red', open: false });
+            level.colorBarriers.push({
+                x: bPlat.x + bPlat.w / 2 - 10,
+                y: bPlat.y - 95,
+                w: 20, h: 95,
+                color: 'red', open: false
+            });
         }
 
         let windX = (Math.random() < 0.5) ? 60 : BASE_WIDTH - 130;
         let windY = startY + 260;
-        level.windZones.push({ x: windX, y: windY, w: 70, h: 320, particles: Array.from({ length: 12 }, () => ({ x: windX + Math.random() * 70, y: windY + Math.random() * 320, speed: 2 + Math.random() * 2 })) });
+        level.windZones.push({
+            x: windX, y: windY, w: 70, h: 320,
+            particles: Array.from({ length: 12 }, () => ({
+                x: windX + Math.random() * 70,
+                y: windY + Math.random() * 320,
+                speed: 2 + Math.random() * 2
+            }))
+        });
 
         if (solidFloors.length >= 5) {
-            let topP = solidFloors[0], botP = solidFloors[solidFloors.length - 2];
-            level.portals.push({ inX: botP.x + 25, inY: botP.y - 36, outX: topP.x + topP.w - 60, outY: topP.y - 36, w: 36, h: 36, cooldown: 0 });
+            let topP = solidFloors[0];
+            let botP = solidFloors[solidFloors.length - 2];
+            level.portals.push({
+                inX: botP.x + 25, inY: botP.y - 36,
+                outX: topP.x + topP.w - 60, outY: topP.y - 36,
+                w: 36, h: 36, cooldown: 0
+            });
         }
 
         if (solidFloors.length >= 4) {
             let mPlat = solidFloors[1];
-            level.timedButtons.push({ x: mPlat.x + 20, y: mPlat.y - 10, w: 45, h: 10, timer: 0 });
+            let bx = mPlat.x + 20;
+            let by = mPlat.y - 10;
+            level.timedButtons.push({ x: bx, y: by, w: 45, h: 10, timer: 0 });
             let dirBridge = (mPlat.x < BASE_WIDTH / 2) ? 1 : -1;
             let startBridgeX = dirBridge === 1 ? (mPlat.x + mPlat.w + 30) : (mPlat.x - 120);
             level.timedBridges.push({ x: startBridgeX, y: mPlat.y, w: 90, h: 16, active: false });
             level.timedBridges.push({ x: startBridgeX + dirBridge * 120, y: mPlat.y - 25, w: 90, h: 16, active: false });
         }
 
-        if (n % 2 === 1 && solidFloors.length >= 4) {
+        if (levelNum % 2 === 1 && solidFloors.length >= 4) {
             let kPlat = solidFloors[Math.floor(solidFloors.length * 0.45)];
-            level.kittens.push({ x: kPlat.x + 25, y: kPlat.y - 24, w: 22, h: 22, rescued: false });
+            level.kittens.push({
+                x: kPlat.x + 25, y: kPlat.y - 24, w: 22, h: 22,
+                rescued: false, vx: 0, vy: 0
+            });
         }
 
         if (solidFloors.length >= 3) {
             let milkPlat = solidFloors[Math.floor(solidFloors.length * 0.35)];
-            level.milks.push({ x: milkPlat.x + milkPlat.w / 2 - 14, y: milkPlat.y - 32, w: 28, h: 28, collected: false });
+            level.milks.push({
+                x: milkPlat.x + milkPlat.w / 2 - 14, y: milkPlat.y - 32,
+                w: 28, h: 28, collected: false
+            });
         }
 
         for (let f = 0; f < 3; f++) {
             let fPlat = floorPlatforms[(f * 3 + 1) % floorPlatforms.length];
-            level.fishes.push({ x: fPlat.x + fPlat.w / 2 - 14, y: fPlat.y - 38, w: 28, h: 28, collected: false });
+            level.fishes.push({
+                x: fPlat.x + fPlat.w / 2 - 14, y: fPlat.y - 38,
+                w: 28, h: 28, collected: false
+            });
         }
 
         if (solidFloors.length > 2) {
             let notePlat = solidFloors[Math.floor(solidFloors.length / 2)];
-            level.notes.push({ x: notePlat.x + notePlat.w / 2 - 15, y: notePlat.y - 45, w: 30, h: 30, collected: false, text: loveNotesForOlya[(n - 1) % loveNotesForOlya.length] });
+            level.notes.push({
+                x: notePlat.x + notePlat.w / 2 - 15, y: notePlat.y - 45,
+                w: 30, h: 30, collected: false,
+                text: loveNotesForOlya[(levelNum - 1) % loveNotesForOlya.length]
+            });
         }
 
         let finalY = currentY + 135;
@@ -520,23 +596,31 @@ function generateLevel(n, mode) {
         return level;
     }
 
-    // === РЕЖИМ ЧЕЛЛЕНДЖ (ВЕРТИКАЛЬНЫЙ) ===
     if (mode === 'challenge') {
-        level.width = BASE_WIDTH; level.maxY = 700;
+        level.width = BASE_WIDTH; 
+        level.maxY = 700; 
         level.platforms.push({ x: 400, y: 500, w: 200, h: 100, type: 'solid' });
-        let highestY = 500, solidPlatforms = [level.platforms[0]], numFloors = Math.min(20 + Math.floor(n * 1.2), 60), lastPathPlatform = level.platforms[0];
+        let highestY = 500;
+        let solidPlatforms = [level.platforms[0]];
+        let numFloors = 20 + Math.floor(levelNum * 1.2);
+        if (numFloors > 60) numFloors = 60;
+        let lastPathPlatform = level.platforms[0];
         let climbDir = Math.random() < 0.5 ? 1 : -1;
-
         for (let i = 0; i < numFloors; i++) {
-            let pw = 115 + Math.random() * 25, dy = 72 + Math.random() * 10;
-            if (lastPathPlatform.x < 190) climbDir = 1; else if (lastPathPlatform.x + lastPathPlatform.w > BASE_WIDTH - 190) climbDir = -1; else if (Math.random() < 0.35) climbDir *= -1;
+            let pw = 115 + Math.random() * 25;
+            let dy = 72 + Math.random() * 10;
+            if (lastPathPlatform.x < 190) climbDir = 1;
+            else if (lastPathPlatform.x + lastPathPlatform.w > BASE_WIDTH - 190) climbDir = -1;
+            else if (Math.random() < 0.35) climbDir *= -1;
             let dx = climbDir * (135 + Math.random() * 40);
             let px = lastPathPlatform.x + lastPathPlatform.w / 2 + dx - pw / 2;
             let py = lastPathPlatform.y - dy;
-            if (px < 50) px = 50; if (px + pw > BASE_WIDTH - 50) px = BASE_WIDTH - 50 - pw;
-
+            if (px < 50) px = 50;
+            if (px + pw > BASE_WIDTH - 50) px = BASE_WIDTH - 50 - pw;
             let newPlat = { x: px, y: py, w: pw, h: 20, type: 'solid' };
-            level.platforms.push(newPlat); solidPlatforms.push(newPlat); lastPathPlatform = newPlat;
+            level.platforms.push(newPlat);
+            solidPlatforms.push(newPlat);
+            lastPathPlatform = newPlat;
             if (py < highestY) highestY = py;
 
             if (Math.random() < 0.7) {
@@ -546,24 +630,32 @@ function generateLevel(n, mode) {
                 let extraPy = py - 10 - Math.random() * 15; 
                 if (extraPx >= 50 && extraPx + extraPw <= BASE_WIDTH - 50) {
                     let overlap = false;
-                    for (let p of level.platforms) if (extraPx < p.x + p.w + 35 && extraPx + extraPw > p.x - 35 && extraPy < p.y + p.h + 95 && extraPy + 20 > p.y - 95) { overlap = true; break; }
+                    for (let p of level.platforms) {
+                        if (extraPx < p.x + p.w + 35 && extraPx + extraPw > p.x - 35 && extraPy < p.y + p.h + 95 && extraPy + 20 > p.y - 95) { overlap = true; break; }
+                    }
                     if (!overlap) {
                         let isGhost = Math.random() < 0.8;
                         let extraPlat = { x: extraPx, y: extraPy, w: extraPw, h: 20, type: isGhost ? 'ghost' : 'solid' };
-                        level.platforms.push(extraPlat); if (!isGhost) solidPlatforms.push(extraPlat);
+                        level.platforms.push(extraPlat);
+                        if (!isGhost) solidPlatforms.push(extraPlat);
                     }
                 }
             }
         }
 
-        let finalDy = 60 + Math.random() * 15, finalPw = 200, shiftDir = (lastPathPlatform.x > BASE_WIDTH/2) ? -1 : 1, shiftAmount = 70;
+        let finalDy = 60 + Math.random() * 15; 
+        let finalPw = 200; 
+        let shiftDir = (lastPathPlatform.x > BASE_WIDTH/2) ? -1 : 1; 
+        let shiftAmount = 70;
         let finalPx = lastPathPlatform.x + lastPathPlatform.w / 2 - finalPw / 2 + (shiftDir * shiftAmount);
-        if (finalPx < 50) finalPx = 50; if (finalPx + finalPw > BASE_WIDTH - 50) finalPx = BASE_WIDTH - 50 - finalPw;
+        if (finalPx < 50) finalPx = 50;
+        if (finalPx + finalPw > BASE_WIDTH - 50) finalPx = BASE_WIDTH - 50 - finalPw;
         let finalPy = lastPathPlatform.y - finalDy;
-
         let gatePlat = { x: finalPx, y: finalPy, w: finalPw, h: 20, type: 'solid' };
-        level.platforms.push(gatePlat); solidPlatforms.push(gatePlat);
-        level.gate.x = finalPx + finalPw/2 - 30; level.gate.y = finalPy - 80;
+        level.platforms.push(gatePlat);
+        solidPlatforms.push(gatePlat);
+        level.gate.x = finalPx + finalPw/2 - 30; 
+        level.gate.y = finalPy - 80;
         if (finalPy < highestY) highestY = finalPy;
 
         let midPlats = solidPlatforms.filter(p => p.y < 350 && p.y > highestY + 150);
@@ -573,58 +665,66 @@ function generateLevel(n, mode) {
         return level;
     }
 
-    // === ОСТАЛЬНЫЕ РЕЖИМЫ (ГОРИЗОНТАЛЬНЫЕ, ВКЛЮЧАЯ БЕСКОНЕЧНЫЙ) ===
-    // Адаптируем ширину: для Бесконечного режима сложность растет до определенного предела, но длина всегда большая
-    let levelWidth = 1000 + n * 50;
-    if (n === 100) levelWidth = 3000;
+    // ОСТАЛЬНЫЕ РЕЖИМЫ (ГОРИЗОНТАЛЬНЫЕ)
+    let levelWidth = 1000 + levelNum * 50;
+    if (levelNum === 100) levelWidth = 3000;
 
     level.platforms.push({ x: 0, y: 500, w: 300, h: 100, type: 'solid' });
     let currentX = 300;
 
     while (currentX < levelWidth - 500) {
-        let pWidth = 180 - (Math.min(n, 100) * 0.5) + Math.random() * 60;
+        let pWidth = 180 - (Math.min(levelNum, 100) * 0.5) + Math.random() * 60;
         if (pWidth < 100) pWidth = 100;
-        let maxGap = 70 + (Math.min(n, 100) * 0.8);
-        if (n === 100) maxGap = 180;
+        let maxGap = 70 + (Math.min(levelNum, 100) * 0.8);
+        if (levelNum === 100) maxGap = 180;
         let gap = maxGap * 0.4 + Math.random() * (maxGap * 0.6);
-        
         level.platforms.push({ x: currentX, y: 500, w: pWidth, h: 100, type: 'solid' });
-        if (n > 15 && Math.random() < 0.4 && pWidth > 140) {
-            level.spikes.push({ x: currentX + 50 + Math.random() * (pWidth - 130), y: 480, w: 30, h: 20 });
+        if (levelNum > 15 && Math.random() < 0.4 && pWidth > 140) {
+            let spikeX = currentX + 50 + Math.random() * (pWidth - 100 - 30);
+            level.spikes.push({ x: spikeX, y: 480, w: 30, h: 20 });
         }
         currentX += pWidth + gap;
     }
 
     level.platforms.push({ x: currentX, y: 500, w: 400, h: 100, type: 'solid' });
-    level.gate.x = currentX + 200; level.gate.y = 420;
+    level.gate.x = currentX + 200;
+    level.gate.y = 420;
     level.width = currentX + 400;
 
-    let numFloat = Math.floor(n / 8) + 2; if (n === 100) numFloat = 30;
+    let numFloat = Math.floor(levelNum / 8) + 2;
+    if (levelNum === 100) numFloat = 30;
     let placedPlatforms = [...level.platforms];
 
     for (let i = 0; i < numFloat; i++) {
-        let placed = false, attempts = 0;
+        let placed = false;
+        let attempts = 0;
         while (!placed && attempts < 100) {
             attempts++;
             let base = placedPlatforms[Math.floor(Math.random() * placedPlatforms.length)];
-            let dy = 40 + Math.random() * 65, dx = (Math.random() * 2 - 1) * 130;
+            let maxJumpHeight = 65; 
+            let maxJumpDist = 130;
+            let dy = 40 + Math.random() * maxJumpHeight; 
+            let dx = (Math.random() * 2 - 1) * maxJumpDist;
             let pw = 80 + Math.random() * 60;
             let px = base.x + base.w / 2 + dx - pw / 2;
             let py = base.y - dy - 20; 
-            
-            if (py < 210 || px < 150 || px + pw > level.width - 400) continue; 
-            
+            if (py < 210) continue;
+            if (px < 150 || px + pw > level.width - 400) continue; 
             let overlap = false;
             for (let p of level.platforms) {
                 if (px < p.x + p.w + 10 && px + pw > p.x - 10 && py < p.y + p.h + 10 && py + 20 > p.y - 10) { overlap = true; break; }
-                if (px < p.x + p.w && px + pw > p.x) { if (py + 20 < p.y && p.y - (py + 20) < 70) overlap = true; if (py > p.y + p.h && py - (p.y + p.h) < 70) overlap = true; }
+                if (px < p.x + p.w && px + pw > p.x) {
+                    if (py + 20 < p.y && p.y - (py + 20) < 70) overlap = true;
+                    if (py > p.y + p.h && py - (p.y + p.h) < 70) overlap = true;
+                }
             }
-            
             if (!overlap) {
-                let isGhost = (n === 100 && Math.random() < 0.3);
+                let isGhost = (levelNum === 100 && Math.random() < 0.3);
                 let newPlat = { x: px, y: py, w: pw, h: 20, type: isGhost ? 'ghost' : 'solid' };
-                level.platforms.push(newPlat); placedPlatforms.push(newPlat); placed = true;
-                if (n === 100 && Math.random() < 0.5) level.spikes.push({ x: px + 20, y: py - 20, w: 20, h: 20 });
+                level.platforms.push(newPlat);
+                placedPlatforms.push(newPlat); 
+                placed = true;
+                if (levelNum === 100 && Math.random() < 0.5) level.spikes.push({ x: px + 20, y: py - 20, w: 20, h: 20 });
             }
         }
     }
@@ -634,13 +734,12 @@ function generateLevel(n, mode) {
     let keyPlatform = validKeyPlatforms[Math.floor(Math.random() * validKeyPlatforms.length)];
     level.keys.push({ x: keyPlatform.x + keyPlatform.w / 2 - 15, y: keyPlatform.y - 40, w: 30, h: 30, color: 'yellow', collected: false });
 
-    // Для бесконечного режима нет ограничения maxY, но для горизонтальных он не нужен
     level.maxY = 700;
     return level;
 }
 
 // ==========================================
-// 4. ЛОГИКА ИГРЫ И ФИЗИКА
+// 4. ЛОГИКА ИГРЫ И ФИЗИКА (ИЗ 1-Й ВЕРСИИ - ОДНОСТОРОННИЕ ПЛАТФОРМЫ)
 // ==========================================
 function startGame(mode, startLevel = 1) {
     showScreen(null);
@@ -656,7 +755,7 @@ function startGame(mode, startLevel = 1) {
     if (mode === 'endless' || mode === 'endless_hardcore') {
         maxLevel = '∞'; document.getElementById('max-level-display').innerText = '∞';
     } else if (mode === 'challenge' || mode === 'adventure') {
-        maxLevel = 20; // Условный предел для этих режимов
+        maxLevel = 20; 
         document.getElementById('max-level-display').innerText = '20';
     } else {
         maxLevel = 100; document.getElementById('max-level-display').innerText = '100';
@@ -735,7 +834,6 @@ function tryConsumeShield() {
 }
 
 function updateCamera() {
-    const width = BASE_WIDTH, height = BASE_HEIGHT;
     if (gameMode === 'challenge' || gameMode === 'adventure') {
         cameraX = 0;
         let targetCamY = player.y - BASE_HEIGHT * 0.5; 
@@ -763,7 +861,6 @@ function tick() {
 
     if(player.grounded) edgeGrace = .08; else edgeGrace = Math.max(0, edgeGrace - step);
     
-    // Прыжок (с буфером)
     if (jumpBuffer > 0 && (player.grounded || edgeGrace > 0)) {
         jumpBuffer = 0; edgeGrace = 0;
         player.vy = -790;
@@ -771,7 +868,6 @@ function tick() {
     }
     jumpBuffer = Math.max(0, jumpBuffer - step);
 
-    // Движение
     const right = held.has('ArrowRight') || held.has('KeyD');
     const left = held.has('ArrowLeft') || held.has('KeyA');
     const targetVx = (right - left) * (player.onIce ? 460 : 365);
@@ -781,15 +877,14 @@ function tick() {
     if (Math.abs(player.vx) < 2 && !right && !left) player.vx = 0;
     player.x = clamp(player.x + player.vx * step, 0, levelData.width - player.w);
 
-    // Тёплые потоки (Adventure)
+    // ВЕТЕР (ОСЛАБЛЕН)
     if (levelData.windZones) {
         for (let w of levelData.windZones) {
             for (let pt of w.particles) { pt.y -= pt.speed; if (pt.y < w.y) pt.y = w.y + w.h; }
-            if (overlaps(player, w)) { player.vy -= 3100 * step; if (player.vy < -340) player.vy = -340; }
+            if (overlaps(player, w)) { player.vy -= 1200 * step; if (player.vy < -180) player.vy = -180; }
         }
     }
 
-    // Движущиеся платформы
     for (let b of levelData.platforms) {
         if (b.type === 'moving') {
             let oldX = b.x, oldY = b.y;
@@ -807,14 +902,15 @@ function tick() {
 
     const oldBottom = player.y + player.h;
     player.vy += 2250 * step;
-    if (player.vy > 1400 * step) player.vy = 1400 * step; // Ограничение скорости падения
+    if (player.vy > 1400 * step) player.vy = 1400 * step;
     player.y += player.vy;
     player.grounded = false; player.onIce = false;
 
-    // Коллизии с платформами
+    // ОДНОСТОРОННИЕ ПЛАТФОРМЫ (ФИЗИКА ИЗ 1-Й ВЕРСИИ)
     for (let b of levelData.platforms) {
         if (b.type === 'ghost') continue;
-        if (player.vy >= 0 && oldBottom <= b.y + 8 && player.y + player.h >= b.y &&
+        // Проверяем только если игрок падает вниз (vy >= 0) и его низ был выше платформы
+        if (player.vy >= 0 && oldBottom <= b.y + 4 && player.y + player.h >= b.y &&
             player.x + player.w > b.x && player.x < b.x + b.w) {
             player.y = b.y - player.h; player.vy = 0; player.grounded = true;
             player.onIce = (b.type === 'ice');
@@ -822,7 +918,7 @@ function tick() {
         }
     }
 
-    // Толкаемые ящики
+    // ТОЛКАЕМЫЕ ЯЩИКИ (СО ВСЕХ СТОРОН)
     for (let box of levelData.platforms) {
         if (box.type !== 'pushable') continue;
         box.vy = (box.vy || 0) + 2250 * step; if (box.vy > 1400 * step) box.vy = 1400 * step;
@@ -837,23 +933,30 @@ function tick() {
             }
         }
         if (box.y > levelData.maxY + 150) { box.y = 200; box.x = 480; box.vy = 0; }
-    }
-
-    if (player.y > levelData.maxY) return handleDeath();
-
-    // Пружины
-    if (levelData.springs) {
-        for (let sp of levelData.springs) {
-            if (sp.bounceAnim > 0) sp.bounceAnim--;
-            if (player.x < sp.x + sp.w && player.x + player.w > sp.x && player.y + player.h >= sp.y && player.y + player.h <= sp.y + sp.h + 10 && player.vy >= 0) {
-                player.vy = -1080 * step * 120; player.grounded = false; sp.bounceAnim = 15;
+        
+        // Коллизия игрока с ящиком (сбоку)
+        if (overlaps(player, box)) {
+            if (player.x < box.x) {
+                player.x = box.x - player.w;
+                if (player.vx > 0) box.x += player.vx * step;
+            } else {
+                player.x = box.x + box.w;
+                if (player.vx < 0) box.x += player.vx * step;
             }
         }
     }
 
-    if (!wasGrounded && player.grounded && settings.sound) {} // Звук приземления
+    if (player.y > levelData.maxY) return handleDeath();
 
-    // Опасности (Шипы и Враги)
+    if (levelData.springs) {
+        for (let sp of levelData.springs) {
+            if (sp.bounceAnim > 0) sp.bounceAnim--;
+            if (player.x < sp.x + sp.w && player.x + player.w > sp.x && player.y + player.h >= sp.y && player.y + player.h <= sp.y + sp.h + 10 && player.vy >= 0) {
+                player.vy = -1080; player.grounded = false; sp.bounceAnim = 15;
+            }
+        }
+    }
+
     for (let h of levelData.spikes || []) {
         if (spawnProtect <= 0 && overlaps(player, h)) { if (!tryConsumeShield()) handleDeath(); return; }
     }
@@ -868,7 +971,6 @@ function tick() {
         }
     }
 
-    // Взаимодействие (Котята, Ящики, Кнопки, Лазеры)
     if (levelData.kittens) {
         for (let kit of levelData.kittens) {
             if (!kit.rescued) {
@@ -909,7 +1011,6 @@ function tick() {
         }
     }
 
-    // Временные мосты
     if (levelData.timedButtons && levelData.timedBridges) {
         let activeTimer = 0;
         for (let tb of levelData.timedButtons) {
@@ -918,13 +1019,12 @@ function tick() {
         }
         for (let br of levelData.timedBridges) {
             br.active = activeTimer > 0;
-            if (br.active && player.vy >= 0 && oldBottom <= br.y + 8 && player.y + player.h >= br.y && player.x + player.w > br.x && player.x < br.x + br.w) {
+            if (br.active && player.vy >= 0 && oldBottom <= br.y + 4 && player.y + player.h >= br.y && player.x + player.w > br.x && player.x < br.x + br.w) {
                 player.y = br.y - player.h; player.vy = 0; player.grounded = true;
             }
         }
     }
 
-    // Цветные барьеры (Приключение)
     if (levelData.colorBarriers) {
         for (let cb of levelData.colorBarriers) {
             cb.open = levelData.keys.some(k => k.color === cb.color && k.collected);
@@ -934,7 +1034,6 @@ function tick() {
         }
     }
 
-    // Портал (Приключение)
     if (levelData.portals) {
         for (let pt of levelData.portals) {
             if (pt.cooldown > 0) pt.cooldown--;
@@ -945,7 +1044,6 @@ function tick() {
         }
     }
 
-    // Молочко
     if (levelData.milks) {
         for (let m of levelData.milks) {
             if (!m.collected && overlaps(player, m)) {
@@ -955,7 +1053,6 @@ function tick() {
         }
     }
 
-    // Рыбки (учитывая хомяка)
     if (levelData.fishes) {
         for (let f of levelData.fishes) {
             let near = equippedPet === 'hamster' && Math.hypot(player.x - f.x, player.y - f.y) < 95;
@@ -966,7 +1063,6 @@ function tick() {
         }
     }
 
-    // Записки
     if (levelData.notes) {
         for (let note of levelData.notes) {
             if (!note.collected && Math.hypot((player.x + player.w/2) - (note.x + note.w/2), (player.y + player.h/2) - (note.y + note.h/2)) < 45) {
@@ -975,7 +1071,6 @@ function tick() {
         }
     }
 
-    // Ключи (учитывая лисёнка)
     if (levelData.keys) {
         for (let k of levelData.keys) {
             if (k.collected) continue;
@@ -997,7 +1092,6 @@ function tick() {
         }
     }
 
-    // Ворота
     levelData.gate.open = levelData.keys.every(k => k.collected);
     if (overlaps(player, levelData.gate)) {
         if (levelData.gate.open) {
@@ -1009,7 +1103,6 @@ function tick() {
         }
     }
 
-    // Логика питомца (движение за игроком)
     if(equippedPet !== 'none') {
         petState.x += ((player.x + 17 + (facingLeft ? 32 : -32)) - petState.x) * step * 8;
         petState.y += ((player.y + (flyingPet(equippedPet) ? 0 : 25)) - petState.y) * step * 10;
@@ -1113,12 +1206,18 @@ function render() {
     const stride = player.grounded && (movingLeft || movingRight) ? Math.abs(Math.sin(t * 16)) * 2 : 0;
     Rooftops.drawCat(ctx, player.x - 4, player.y - 3 - stride, 40, 37 + stride, !facingLeft, collection.active, settings.motion && t % 4.8 > 4.55);
     
-    // Аксессуары
+    // Отрисовка аксессуаров
     for (let item of wardrobeItems) {
         if (item.id === 'none' || equippedItems[item.slot] !== item.id) continue;
         const height = { head: -20, neck: 5, face: -6 }[item.slot];
         const side = (item.id === 'flower' || item.id === 'bow') ? (facingLeft ? 8 : -8) : 0;
-        // Здесь можно рисовать аксессуары, если они были спрайтами, но пока оставим простую логику
+        // Для простоты используем emoji
+        if (item.id === 'bow') glyph('🎀', player.x + 15 + side, player.y + height, 16);
+        if (item.id === 'bunny') { Rooftops.box(ctx, player.x+5, player.y-22, 6, 16, '#fff'); Rooftops.box(ctx, player.x+19, player.y-22, 6, 16, '#fff'); }
+        if (item.id === 'crown') glyph('👑', player.x + 15, player.y + height, 20);
+        if (item.id === 'scarf') Rooftops.box(ctx, player.x - 2, player.y + 22, player.w + 4, 6, '#ffcc00');
+        if (item.id === 'bowtie') glyph('🎗️', player.x + 15, player.y + height, 16);
+        if (item.id === 'glasses') glyph('🕶️', player.x + 15, player.y + height, 18);
     }
     
     if (equippedPet !== 'none') {
@@ -1175,7 +1274,6 @@ function showScreen(id) {
 function backToMain() { showScreen('main-menu'); }
 
 function showSaveSelect(action) {
-    showScreen('save-screen'); // Временно создадим этот экран через prompt, если его нет
     if (action === 'new') {
         let name = prompt("Введите имя профиля:", `Игрок ${profiles.length + 1}`);
         if (!name) return;
@@ -1186,7 +1284,6 @@ function showSaveSelect(action) {
         showScreen('mode-screen');
     } else {
         if (!profiles.length) { alert('Нет сохранений!'); return; }
-        // Простейший выбор профиля
         let names = profiles.map((p, i) => `${i+1}. ${p.name} (Ур. ${p.currentLevel})`).join('\n');
         let choice = prompt(`Выберите профиль (введите цифру):\n${names}`);
         if (choice) {
@@ -1224,13 +1321,75 @@ function exitToMenu() {
     showScreen('main-menu');
 }
 
-// Прочие меню
-function showSettings(){ alert("Настройки в разработке (используйте клавиши из подсказок)"); }
+function showWardrobeMenu() {
+    document.getElementById('wardrobe-fish-count').innerText = fishCount;
+    const list = document.getElementById('wardrobe-list');
+    list.innerHTML = '';
+
+    // Группируем по слотам
+    const slots = ['head', 'neck', 'face'];
+    
+    slots.forEach(slot => {
+        let header = document.createElement('h3');
+        header.innerText = slot === 'head' ? '🎩 Голова' : slot === 'neck' ? '🧣 Шея' : '🕶️ Лицо';
+        header.style.marginTop = '20px';
+        list.appendChild(header);
+
+        wardrobeItems.filter(i => i.slot === slot).forEach(item => {
+            let isUnlocked = unlockedItems.includes(item.id);
+            let isEquipped = equippedItems[slot] === item.id;
+            
+            let card = document.createElement('div');
+            card.className = `ach-card ${isUnlocked ? 'unlocked' : ''}`;
+            card.style.justifyContent = 'space-between';
+
+            let btnText = isEquipped ? 'Снять ✅' : (isUnlocked ? 'Надеть' : `Купить (${item.price} 🐟)`);
+            let btnBg = isEquipped ? '#375c52' : (isUnlocked ? '#65455b' : '#936147');
+
+            card.innerHTML = `
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <div class="ach-icon" style="filter:none; opacity:1;">${item.icon}</div>
+                    <div class="ach-info">
+                        <h4>${item.name}</h4>
+                        <p>${item.desc}</p>
+                    </div>
+                </div>
+                <button class="btn btn-small" style="background:${btnBg}; margin:0;">${btnText}</button>
+            `;
+
+            card.querySelector('button').onclick = () => {
+                if (isEquipped) {
+                    equippedItems[slot] = 'none';
+                    vault.setItem('catEquippedItems', JSON.stringify(equippedItems));
+                    showWardrobeMenu();
+                } else if (isUnlocked) {
+                    equippedItems[slot] = item.id;
+                    vault.setItem('catEquippedItems', JSON.stringify(equippedItems));
+                    showWardrobeMenu();
+                } else if (fishCount >= item.price) {
+                    fishCount -= item.price;
+                    unlockedItems.push(item.id);
+                    equippedItems[slot] = item.id;
+                    vault.setItem('catFishCount', fishCount);
+                    vault.setItem('catUnlockedItems', JSON.stringify(unlockedItems));
+                    vault.setItem('catEquippedItems', JSON.stringify(equippedItems));
+                    showToast(item.icon, 'Покупка в гардеробе!', `Ты надела: ${item.name}`);
+                    showWardrobeMenu();
+                } else {
+                    showToast('🐟', 'Не хватает рыбок!', `Нужно ещё ${item.price - fishCount} шт.`);
+                }
+            };
+            list.appendChild(card);
+        });
+    });
+    showScreen('wardrobe-screen');
+}
+
 function showPetsMenu(){ alert("Питомник: у вас есть Зайка Ириска"); }
 function showSkins(){ alert("Скины: доступны Рыжик и Снежок"); }
-function showWardrobeMenu(){ alert("Гардероб: скоро!"); }
 function showAchievementsMenu(){ alert(`Достижения: ${unlockedAchievements.length} из ${achievementsData.length}`); }
 function showStatsMenu(){ alert(`Смертей: ${getCurrentProfile()?.stats.deaths || 0}`); }
+function showSettings(){ alert("Настройки в разработке"); }
 
 function showToast(icon, title, desc) {
     const container = document.getElementById('toast-container');
@@ -1259,7 +1418,7 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyD' || e.code === 'ArrowRight') held.add('ArrowRight');
     if (e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') {
         held.add('Space');
-        if (gameState === 'PLAYING') jumpBuffer = 0.1; // Буфер прыжка
+        if (gameState === 'PLAYING') jumpBuffer = 0.1;
     }
     if (e.code === 'KeyE') held.add('KeyE');
 });
@@ -1280,7 +1439,6 @@ function closeCutscene() {
     showScreen('main-menu');
 }
 
-// Первичная инициализация
 showScreen('main-menu');
 setTimeout(() => {
     unlockAchievement('cat_lover');
