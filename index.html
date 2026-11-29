@@ -80,7 +80,7 @@
     <div id="wardrobe-screen" class="screen" style="display:none;">
         <h2>Гардероб Котика 🐾</h2>
         <p style="color:var(--gold); font-size:22px; margin-top:0;">Золотых рыбок: <span id="wardrobe-fish-count">0</span> 🐟</p>
-        <div class="scroll-area" id="wardrobe-list" style="width: 100%; max-width: 600px; max-height: 55vh;"></div>
+        <div class="scroll-area" id="wardrobe-list" style="width: 100%; max-width: 600px; max-height: 55vh; overflow-y: auto;"></div>
         <button class="btn" style="margin-top: 20px;" onclick="backToMain()">Назад</button>
     </div>
 
@@ -122,7 +122,7 @@ const BASE_HEIGHT = 600;
 canvas.width = BASE_WIDTH;
 canvas.height = BASE_HEIGHT;
 
-const settings = { motion: true, zoom: '1.25', sound: true, voice: true, volume: 65 };
+const settings = { motion: true, zoom: '1.25' };
 const vault = {
     getItem(key){return localStorage.getItem(key);},
     setItem(key,value){localStorage.setItem(key,value);}
@@ -386,12 +386,10 @@ const loveNotesForOlya = [
 ];
 
 const colors = ['red', 'green', 'blue'];
-const keyColors = ['#e64052', '#188a59', '#416ed0'];
 
 function overlaps(a, b) { return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 
-// --- ВСТАВЛЕНА ФУНКЦИЯ ГЕНЕРАЦИИ ИЗ 2-Й ВЕРСИИ ---
 function generateLevel(levelNum, mode) {
     let level = {
         platforms: [], spikes: [], keys: [], enemies: [],
@@ -445,12 +443,11 @@ function generateLevel(levelNum, mode) {
                 }
             }
 
-            // Проверка на наложение с другими платформами
             let overlap = false;
             for (let p of level.platforms) {
                 if (px < p.x + p.w - 10 && px + pWidth > p.x + 10 && currentY < p.y + p.h - 10 && currentY + 25 > p.y + 10) { overlap = true; break; }
             }
-            if (overlap) { currentY -= stepY * 0.5; continue; } // Сдвигаем если наложилось
+            if (overlap) { currentY -= stepY * 0.5; continue; }
 
             let plat = { x: px, y: currentY, w: pWidth, h: 25, type: platType, ...moveProps };
             level.platforms.push(plat);
@@ -906,10 +903,9 @@ function tick() {
     player.y += player.vy;
     player.grounded = false; player.onIce = false;
 
-    // ОДНОСТОРОННИЕ ПЛАТФОРМЫ (ФИЗИКА ИЗ 1-Й ВЕРСИИ)
+    // ОДНОСТОРОННИЕ ПЛАТФОРМЫ
     for (let b of levelData.platforms) {
         if (b.type === 'ghost') continue;
-        // Проверяем только если игрок падает вниз (vy >= 0) и его низ был выше платформы
         if (player.vy >= 0 && oldBottom <= b.y + 4 && player.y + player.h >= b.y &&
             player.x + player.w > b.x && player.x < b.x + b.w) {
             player.y = b.y - player.h; player.vy = 0; player.grounded = true;
@@ -918,7 +914,7 @@ function tick() {
         }
     }
 
-    // ТОЛКАЕМЫЕ ЯЩИКИ (СО ВСЕХ СТОРОН)
+    // ТОЛКАЕМЫЕ ЯЩИКИ
     for (let box of levelData.platforms) {
         if (box.type !== 'pushable') continue;
         box.vy = (box.vy || 0) + 2250 * step; if (box.vy > 1400 * step) box.vy = 1400 * step;
@@ -934,7 +930,6 @@ function tick() {
         }
         if (box.y > levelData.maxY + 150) { box.y = 200; box.x = 480; box.vy = 0; }
         
-        // Коллизия игрока с ящиком (сбоку)
         if (overlaps(player, box)) {
             if (player.x < box.x) {
                 player.x = box.x - player.w;
@@ -1211,7 +1206,6 @@ function render() {
         if (item.id === 'none' || equippedItems[item.slot] !== item.id) continue;
         const height = { head: -20, neck: 5, face: -6 }[item.slot];
         const side = (item.id === 'flower' || item.id === 'bow') ? (facingLeft ? 8 : -8) : 0;
-        // Для простоты используем emoji
         if (item.id === 'bow') glyph('🎀', player.x + 15 + side, player.y + height, 16);
         if (item.id === 'bunny') { Rooftops.box(ctx, player.x+5, player.y-22, 6, 16, '#fff'); Rooftops.box(ctx, player.x+19, player.y-22, 6, 16, '#fff'); }
         if (item.id === 'crown') glyph('👑', player.x + 15, player.y + height, 20);
@@ -1326,7 +1320,6 @@ function showWardrobeMenu() {
     const list = document.getElementById('wardrobe-list');
     list.innerHTML = '';
 
-    // Группируем по слотам
     const slots = ['head', 'neck', 'face'];
     
     slots.forEach(slot => {
