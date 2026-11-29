@@ -970,85 +970,86 @@ function generateLevel(n, mode) {
     const platforms = [], keys = [], fishes = [], hazards = [], springs = [], winds = [];
     const vertical = mode === 'challenge' || mode === 'adventure';
     const tier = n < 11 ? 1 : n < 31 ? 2 : 3;
-    const count = vertical ? (9 + Math.min(5, Math.floor(n / 6))) : (10 + Math.min(6, Math.floor(n / 5)));
+    const count = vertical ? (8 + tier) : (10 + tier);
     const hard = tier >= 2, brutal = tier >= 3;
+    const bandMin = vertical ? 160 : 200, bandMax = 560;
 
     platforms.push({ x: 380, y: 432, w: 220, h: 24, type: 'roof' });
 
-    const place = (prev, i) => {
-        const wave = Math.sin(n * 1.7 + i * 2.3), alt = Math.cos(n * 1.1 + i * 1.9);
-        const w = 150 + Math.round((1 + wave) * 20) - (brutal ? 14 : 0);
+    const rng = (a, b) => a + Math.round(Math.random() * (b - a));
+
+    for (let i = 1; i < count; i++) {
+        const prev = platforms[i - 1];
+        const w = Math.max(120, 150 + Math.round(Math.sin(n * 1.7 + i * 2.3) * 22) - (brutal ? 14 : 0));
         let x = 0, y = 0;
 
         if (vertical) {
-            // строгая сетка из 6 полос: x гарантированно разный у соседей, наложение невозможно
             const prevLane = Math.max(0, Math.min(5, Math.round((prev.x - 110) / 156)));
-            const lane = (prevLane + 1 + Math.floor(Math.random() * 4)) % 6;
+            const lane = (prevLane + 1 + Math.floor(Math.random() * 4)) % 6;      // сосед всегда в другой полосе
             x = 110 + lane * 156;
-            const descent = prev.y < 230 || i >= count * 0.60;
-            y = prev.y - (descent ? 0 : 55 + Math.round(Math.random() * 35));   // подъём ≤ 90
-            if (!descent) { /* подъём */ }
-            else y = prev.y + 45 + Math.round(Math.random() * 40);             // спуск  ≤ 85
-            if (y < 18) { y = prev.y + 50 + Math.round(Math.random() * 35); }
-            if (y > 560) y = 560;
+            const upStreak = prev._upStreak || 0;
+            const goingUp = (prev.y < bandMin + 60) ? false                          // у пола полосы — только вниз
+                          : (prev.y > bandMax - 40) ? true                           // у потолка полосы — только вверх
+                          : (upStreak < 2 && Math.random() < 0.6);                   // 2 подъёма подряд — запрет
+            const d = rng(40, 86);
+            y = goingUp ? prev.y - d : prev.y + d;
+            if (y < bandMin) y = prev.y + rng(40, 68);                              // упёрся в верх — вниз, без вариантов
+            if (y > bandMax) y = prev.y - rng(40, 68);
         } else {
-            // ОБЫЧНЫЙ режим: только вправо, никогда назад — конец уровня всегда правее спавна
-            const upPx = 30 + Math.round(Math.random() * (brutal ? 62 : hard ? 52 : 42));   // ≤ 92 вверх
-            const isUp = prev.y > 415 ? true : prev.y < 230 ? false : i < count * 0.60;
-            y = isUp ? prev.y - upPx : prev.y + 40 + Math.round(Math.random() * (brutal ? 60 : 42));
-            const gap = isUp && upPx > 38 ? 70 + Math.round(Math.random() * 85)          // подъём → узкий шаг
-                      : isUp ? 90 + Math.round(Math.random() * 150)
-                      : 110 + Math.round(Math.random() * (brutal ? 220 : 170));        // спуск → широкий шаг
-            x = prev.x + prev.w + gap;
-            if (y < 18) y = 18; if (y > 560) y = 560;
+            const favour = (prev.y < bandMin + 70) ? 'down' : (prev.y > bandMax - 50) ? 'up' : null;
+            const kind = favour || (i < count * 0.55 ? 'up' : 'down');               // сперва чуть вверх, потом спуск к финишу
+            if (kind === 'up') { x = prev.x + prev.w + rng(90, 160); y = prev.y - rng(38, 84); }
+            else               { x = prev.x + prev.w + rng(150, 300); y = prev.y + rng(45, 108); }
         }
 
-        let tries = 0;
-        while (tries++ < 60) {
-            let bad = false;
+        y = Math.max(bandMin, Math.min(bandMax, y));                                // пол/потолок полосы, не y=18
+        x = Math.max(40, Math.min(970 - w, x));
+
+        const plat = { x: Math.round(x), y: Math.round(y), w, h: 24, type: 'roof',
+                       _upStreak: vertical ? ((prev._upStreak || 0) + (y < prev.y ? 1 : 0)) : 0 };
+        let guard = 0;
+        while (guard++ < 50) {                                                      // редкий аварийный сдвиг, всегда сходится
+            let hit = false;
             for (const p of platforms) {
-                if (x < p.x + p.w + 16 && x + w > p.x - 16 && y < p.y + p.h + 36 && y + 24 > p.y - 36) { bad = true; break; }
+                if (plat.x < p.x + p.w + 16 && plat.x + plat.w > p.x - 16 && plat.y < p.y + p.h + 16 && plat.y + 24 > p.y - 16) hit = true;
             }
-            if (!bad) return { x, y, w, h: 24, type: 'roof' };
-            x += 24; if (x + w > 970) x = 60;
+            if (!hit) break;
+            plat.x += 30; if (plat.x + plat.w > 970) { plat.x = 40; plat.y = Math.min(bandMax, plat.y + 60); }
         }
-        // финал: всегда правее и ниже предыдущей — свободно по построению
-        return { x: Math.min(970 - w, prev.x + prev.w + 80), y: Math.min(560, prev.y + 62), w, h: 24, type: 'roof' };
-    };
-
-    let firstClimb = 0;
-    for (let i = 1; i < count; i++) {
-        const prev = platforms[i - 1];
-        const p = place(prev, i);
-        if (!firstClimb && p.y < prev.y) firstClimb = i;
-
-        if ((p.y > prev.y && Math.random() < (hard ? 0.55 : tier === 1 ? 0.30 : 0.2)) ||
-            (i > 1 && i < count - 2 && hard && Math.random() < 0.20)) p.type = 'ice';
-        else if (i > 1 && i < count - 2 && brutal && Math.random() < 0.30) { p.type = 'moving'; p.origin = p.x; p.seed = i * 7.3; }
-
-        if ((tier === 1 && i === firstClimb) || (p.y > prev.y + 25 && Math.random() < (brutal ? 0.6 : hard ? 0.45 : 0.35))) {
-            winds.push({ x: p.x - 26, y: p.y - 86, w: p.w + 52, h: 86 });
-            if (tier === 1 && i === firstClimb) springs.push({ x: p.x + p.w / 2 - 13, y: p.y - 28, w: 26, h: 28, bounce: 0 });
-            else if (Math.random() < 0.55) springs.push({ x: p.x + p.w / 2 - 13, y: p.y - 28, w: 26, h: 28, bounce: 0 });
-        }
-        platforms.push(p);
+        platforms.push(plat);
     }
 
-    // последняя платформа — внизу справа: ворота всегда внизу, не «на спавне»
-    const L = platforms.length;
-    const e = platforms[L - 1], ep = platforms[L - 2];
-    e.y = 430; e.x = Math.min(880, Math.max(620, ep.x + ep.w + 80)); e.type = 'roof';
+    // финиш: всегда внизу справа, правее всего, что построено
+    if (!vertical) {
+        const last = platforms[platforms.length - 1];
+        last.y = 438;
+        last.x = Math.max(660, Math.min(970 - last.w, Math.max(...platforms.slice(0, -1).map(p => p.x + p.w)) + 130));
+    } else {
+        const last = platforms[platforms.length - 1];
+        last.y = 440; last.x = Math.max(520, Math.min(970 - last.w, last.x));
+    }
 
-    // шипы: только на краю (16px у левого торца), i>4, не на льду/последней, максимум 4
-    if (hard) {
-        const roofs = platforms.map((p, i) => ({ p, i })).filter(o => o.p.type === 'roof' && o.i > 4 && o.i < L - 2 && o.p.w >= 140);
-        const want = brutal ? 4 : 3;
-        for (let s = 0; s < want && s < roofs.length; s++) {
+    for (let i = 1; i < platforms.length; i++) {
+        const p = platforms[i], prev = platforms[i - 1];
+        if (p.y > prev.y && Math.random() < (hard ? 0.55 : tier === 1 ? 0.35 : 0.25)) p.type = 'ice';   // лёд на спуске
+        else if (i > 1 && i < platforms.length - 2 && brutal && Math.random() < 0.28 && p.w > 130) {    // движущиеся — только 3 тир
+            p.type = 'moving'; p.origin = p.x; p.seed = i * 7.3;
+        }
+        if (p.y < prev.y && ((tier === 1 && i === 2) || Math.random() < (brutal ? 0.65 : hard ? 0.4 : 0.3))) {   // подъём: ветер (+батут)
+            winds.push({ x: p.x - 26, y: p.y - 86, w: p.w + 52, h: 86 });
+            if (Math.random() < (tier === 1 ? 1 : 0.6)) springs.push({ x: p.x + p.w / 2 - 13, y: p.y - 28, w: 26, h: 28, bounce: 0 });
+        }
+    }
+
+    if (hard) {   // шипы: левый торец, i>4, не лёд/последняя/предпоследняя, максимум 4
+        const roofs = platforms.map((p, i) => ({ p, i })).filter(o => o.p.type === 'roof' && o.i > 4 && o.i < platforms.length - 2 && o.p.w >= 140);
+        for (let s = 0; s < (brutal ? 4 : 3) && s < roofs.length; s++) {
             const o = roofs[s];
             hazards.push({ x: o.p.x + 3, y: o.p.y - 17, w: 16, h: 17, type: 'spike', dead: false, origin: o.p.x });
         }
     }
 
+    const L = platforms.length;
     const keySlots = [2, Math.max(3, Math.floor(L / 2)), Math.max(4, L - 2)];
     for (let c = 0; c < 3; c++) {
         const kp = platforms[keySlots[c]] || platforms[L - 1];
@@ -1057,7 +1058,7 @@ function generateLevel(n, mode) {
     }
     const fishStep = Math.max(1, Math.floor((count - 6) / 3));
     for (let f = 0; f < Math.min(3, count - 4); f++) {
-        const fp = platforms[3 + f * fishStep];
+        const fp = platforms[3 + f * fishStep] || platforms[L - 1];
         fishes.push({ x: clamp(fp.x + 26 + f * 36, 30, 940), y: fp.y - 22, w: 22, h: 16, id: n * 100 + f, taken: false });
     }
 
@@ -1065,8 +1066,8 @@ function generateLevel(n, mode) {
     const minY = Math.min(...platforms.map(p => p.y)), maxY = Math.max(...platforms.map(p => p.y));
     return {
         platforms, keys, fishes, hazards, springs, winds,
-        gate: { x: clamp(e.x + e.w - 70, 40, maxX - 60), y: Math.max(14, e.y - 68), w: 48, h: 68 },
-        width: maxX + 60,                       // ← стена больше не режет путь справа
+        gate: { x: clamp(platforms[L - 1].x + platforms[L - 1].w - 70, 40, maxX - 60), y: Math.max(14, platforms[L - 1].y - 68), w: 48, h: 68 },
+        width: maxX + 60,
         top: minY - 160,
         bottom: Math.max(620, maxY + 200)
     };
