@@ -18,7 +18,7 @@ button:focus-visible{outline:3px solid #ffe5ac;outline-offset:4px}.btn,.nav-tile
 #mode-screen .btn{width:min(390px,100%)}#save-list{max-width:100%}.menu-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}.del-btn{color:var(--peach)}
 .scroll-area{overflow:auto;scrollbar-color:#846b80 transparent}.ach-card,.stats-box{background:#302a40;border:1px solid #504458;border-radius:12px;padding:16px;margin:0 0 9px}.ach-card{display:flex;align-items:center;gap:15px}.ach-card.unlocked{border-color:#98745f}.ach-icon{font-size:28px;opacity:.6}.unlocked .ach-icon{opacity:1}.ach-info p,.stats-box p,#pause-screen p{color:#d6c7ce;line-height:1.5;font-size:15px}.ach-info h4{margin-bottom:3px}#ach-list{max-width:620px}.ach-card .btn{flex-shrink:0}.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stats-box h3{color:var(--gold);margin-bottom:12px}.stats-box .scroll-area{max-height:36vh}.stats-box p{margin:4px 0}
 #game-container{position:relative;display:none;line-height:1}#gameCanvas{display:block;image-rendering:pixelated}#ui,#timer-ui,#pause-btn,#touch-controls{position:absolute;z-index:2}#ui,#timer-ui{top:10px;background:#292438ed;border:1px solid #9e8794;border-radius:10px;color:var(--cream);padding:8px 12px;font-size:15px;font-weight:800;pointer-events:none}#ui{left:10px}#timer-ui{right:66px;font-variant-numeric:tabular-nums}#key-status{display:flex;gap:5px;margin-top:6px}.key-slot{border:1px solid #847487;border-radius:3px;width:14px;height:7px;background:#534858;font-size:0}.key-slot.active{background:var(--key);border-color:white}#key-red{--key:#ff767f}#key-green{--key:#6dedab}#key-blue{--key:#80bfff}
-#pause-btn{top:10px;right:10px;padding:7px 12px}#touch-controls{display:none;bottom:8px;left:10px;right:10px;gap:8px}#touch-controls button{touch-action:none;background:#30283ee6}#touch-controls button:last-child{margin-left:auto}
+#pause-btn{top:10px;right:10px;padding:7px 12px}#touch-controls{display:none;bottom:8px;left:10px;right:10px;gap:8px}#touch-controls button{touch-action:none;background:#30283ee6}#touch-controls button[data-code="Space"]{margin-left:auto}
 #pause-screen{display:none;background:#211d30e8}#pause-screen p:last-of-type{margin:6px 0 18px}#cutscene{display:none;background:radial-gradient(circle,#65506c,#201e32 75%)}#cutscene-text{font-size:clamp(26px,5vw,60px);font-weight:900;color:var(--gold);text-align:center;margin-bottom:22px}
 #toast-container{position:fixed;top:12px;right:12px;z-index:30;pointer-events:none;display:grid;gap:6px}.toast{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#31283e;border:1px solid #9c7c79;border-radius:10px;opacity:0;transform:translateX(15px);transition:.22s}.toast.show{opacity:1;transform:none}.toast-icon{font-size:22px}.toast-text h5{color:var(--gold);font-size:14px}.toast-text p{color:#e5d4dc;font-size:13px}
 @media(pointer:coarse){#touch-controls{display:flex}}
@@ -27,7 +27,7 @@ button:focus-visible{outline:3px solid #ffe5ac;outline-offset:4px}.btn,.nav-tile
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .menu-tools{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:8px;border-bottom:1px solid #52485c;padding-bottom:10px}.menu-tools button,.link-btn{font-size:14px}.menu-tools button:first-child{margin-right:auto}.menu-tools strong{color:var(--gold)}
 .studio{width:min(540px,100%);text-align:left}.studio h2{margin:0 0 12px}.studio>.btn{margin:20px 0 0}.muted,.link-btn{color:#d9c7d3}.input-row,.setting,.account-row{display:flex;align-items:center;gap:10px}.input-row input,.setting select{min-width:0;background:#211f31;color:var(--cream);border:1px solid var(--edge);border-radius:9px;padding:10px;font:inherit}.input-row input{flex:1}.link-btn{background:none;border:0;padding:6px 0;text-decoration:underline}.setting,.account-row{justify-content:space-between;padding:14px;border-bottom:1px solid #625367}.setting input{width:22px;height:22px;accent-color:var(--peach)}.account-row strong{overflow-wrap:anywhere}.account-list{margin:16px 0;max-height:34vh;overflow:auto}.account-row.active{background:#403648;color:var(--gold);border-radius:9px}#account-error{color:var(--peach);min-height:1.3em}.wallet{color:var(--gold);margin-bottom:12px}.skin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.skin-card{background:linear-gradient(145deg,#51445b,#302c43);border:1px solid #6c596d;border-radius:12px;display:grid;place-items:center;align-content:end;gap:7px;padding:12px 6px;text-align:center}.skin-card.selected{border:2px solid #f8c49a;background:linear-gradient(145deg,#675061,#383045)}.skin-card canvas{image-rendering:pixelated;width:60px;height:58px}.skin-card .btn{font-size:13px;padding:7px 10px}.skin-card strong{font-size:14px}.skin-card button:disabled{color:var(--gold);opacity:.8}
-#touch-controls{display:none!important;pointer-events:none;user-select:none;-webkit-user-select:none;bottom:max(10px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}.touch-layout #touch-controls{display:flex!important}.touch-layout #touch-controls button{pointer-events:auto;min-width:52px;height:52px;touch-action:none;-webkit-tap-highlight-color:transparent;border-radius:16px;box-shadow:0 3px 0 #211e32}.large-pad #touch-controls button{min-width:66px;height:66px}.left-hand #touch-controls button:last-child{order:-1;margin-left:0;margin-right:auto}#touch-controls button.down{background:#aa775f;transform:translateY(2px)}
+#touch-controls{display:none!important;pointer-events:none;user-select:none;-webkit-user-select:none;bottom:max(10px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}.touch-layout #touch-controls{display:flex!important}.touch-layout #touch-controls button{pointer-events:auto;min-width:52px;height:52px;touch-action:none;-webkit-tap-highlight-color:transparent;border-radius:16px;box-shadow:0 3px 0 #211e32}.large-pad #touch-controls button{min-width:66px;height:66px}.left-hand #touch-controls button[data-code="Space"]{order:-1;margin-left:0;margin-right:auto}#touch-controls button.down{background:#aa775f;transform:translateY(2px)}#touch-controls [data-code="KeyE"]{display:none}.touch-layout.adventure-mode #touch-controls [data-code="KeyE"]{display:block}
 @keyframes arrive{from{opacity:.5;translate:0 6px}to{opacity:1;translate:0 0}}body:not(.quiet) .studio,body:not(.quiet) .ach-card,body:not(.quiet) .menu-intro{animation:arrive .3s ease-out}.quiet *{animation:none!important;transition:none!important}
 @media(max-width:700px){.menu-tools{grid-row:1}.cover-frame{grid-row:2}.menu-tools .btn{font-size:12px;padding:8px}.skin-grid{grid-template-columns:repeat(2,1fr)}}
 @media(orientation:portrait){.touch-layout #game-container{padding-bottom:84px;background:linear-gradient(#353047,#272337);border-radius:0 0 14px 14px}.large-pad.touch-layout #game-container{padding-bottom:96px}}
@@ -125,6 +125,7 @@ body:not(.quiet) #key-status .key-slot.active{animation:key-in .32s ease-out}
     <div id="mode-screen" class="screen" style="display:none;">
         <h2>Выберите режим</h2>
         <button class="btn btn-small" onclick="startGame('normal')">Обычный (100 уровней)</button>
+        <button class="btn btn-small" id="hard-mode-btn" onclick="startGame('hard')">Хард (Генерация 100 ур.)</button>
         <button class="btn btn-small" onclick="startGame('hardcore')">Хардкор (Смерть = рестарт)</button>
         <button class="btn btn-small" onclick="startGame('timeattack')">На время (1 уровень)</button>
         <button class="btn btn-small" onclick="startGame('challenge')">Челлендж (Вертикальный, Призраки)</button>
@@ -143,6 +144,7 @@ body:not(.quiet) #key-status .key-slot.active{animation:key-in .32s ease-out}
                 <p>Всего смертей: <span id="st-deaths">0</span></p>
                 <p>Пройдено раз: <span id="st-completions">0</span></p>
                 <p>Хардкор пройден: <span id="st-hardcore">0</span></p>
+                <p>Хард: ур. <span id="st-hard-level">1</span> · 🐟 <span id="st-hard-points">0</span></p>
                 <p>Макс. ур. (Беск. Хардкор): <span id="st-max-eh">0</span></p>
                 <p>Лучшее время (100 ур): <span id="st-best-run">-</span></p>
             </div>
@@ -188,13 +190,13 @@ body:not(.quiet) #key-status .key-slot.active{animation:key-in .32s ease-out}
 
         <button id="zoom-btn" aria-label="Изменить масштаб камеры" onclick="cycleZoom()"></button>
         <button id="pause-btn" aria-label="Пауза" onclick="pauseGame()">Ⅱ</button>
-        <div id="touch-controls"><button data-code="ArrowLeft" aria-label="Влево">◀</button><button data-code="ArrowRight" aria-label="Вправо">▶</button><button data-code="Space">Прыжок</button></div>
+        <div id="touch-controls"><button data-code="ArrowLeft" aria-label="Влево">◀</button><button data-code="ArrowRight" aria-label="Вправо">▶</button><button data-code="Space">Прыжок</button><button data-code="KeyE" aria-label="Взаимодействие">🐾</button></div>
         <div id="timer-ui">00:00.00</div>
         <canvas id="gameCanvas"></canvas>
     </div>
 
     <div id="pause-screen" class="screen">
-        <h2>Пауза</h2><p>Собери три ключа и доберись до ворот.</p><p class="keyboard-help">← → или A/D — движение · Пробел или ↑ — прыжок</p><p class="touch-help">Веди пальцем между стрелками. Для прыжка нажми кнопку второй рукой.</p>
+        <h2>Пауза</h2><p>Найди ключ и доберись до ворот.</p><p class="keyboard-help">← → или A/D — движение · Пробел или ↑ — прыжок · E — помочь котёнку</p><p class="touch-help">Веди пальцем между стрелками. Для прыжка нажми кнопку второй рукой.</p>
         <button class="btn" onclick="resumeGame()">Продолжить</button>
         <button class="btn" onclick="showSettings()">Настройки</button>
         <button class="btn" onclick="exitToMenu()">Выйти в меню</button>
@@ -613,14 +615,11 @@ function showAchievementsMenu() {
 // ГАРДЕРОБ И ЗОЛОТЫЕ РЫБКИ
 // ==========================================
 let fishCount = parseInt(vault.getItem('catFishCount')) || 0;
-let unlockedHats = JSON.parse(vault.getItem('catUnlockedHats')) || ['none'];
-let equippedItems = JSON.parse(vault.getItem('catEquippedItems'));
-if (!equippedItems) {
-    // миграция со старой одной шапочки
-    let old = vault.getItem('catEquippedHat') || 'none';
-    equippedItems = { head: 'none', neck: 'none', face: 'none' };
-    equippedItems.head = old;
-}
+let unlockedHats = JSON.parse(vault.getItem('catUnlockedHats'));
+if (!Array.isArray(unlockedHats)) unlockedHats = ['none'];
+if (!unlockedHats.includes('none')) unlockedHats.unshift('none');
+
+const WARDROBE_SLOTS = ['head', 'neck', 'face'];
 
 const wardrobeItems = [
     { id: 'none',    slot: 'head', icon: '🐱', name: 'Без шапочки',        price: 0,    desc: 'Классический милый котик' },
@@ -635,10 +634,35 @@ const wardrobeItems = [
     { id: 'glasses', slot: 'face', icon: '🕶️', name: 'Солнечные очки',     price: 18,   desc: 'Самый стильный котик в городе' }
 ];
 
+// Migration: keep the old single-hat save working while normalizing every slot.
+// Slots may be empty ('none'), so neck/face accessories can be taken off too.
+const legacyHat = vault.getItem('catEquippedHat') || 'none';
+let equippedItems = JSON.parse(vault.getItem('catEquippedItems'));
+if (!equippedItems || typeof equippedItems !== 'object') {
+    equippedItems = { head: legacyHat, neck: 'none', face: 'none' };
+} else if (equippedItems.head == null) {
+    // Some transitional saves had an object but no head field.
+    equippedItems.head = legacyHat;
+}
+for (const slot of WARDROBE_SLOTS) {
+    const current = equippedItems[slot];
+    if (!wardrobeItems.some(item => item.slot === slot && item.id === current)) {
+        equippedItems[slot] = 'none';
+    } else if (current !== 'none' && !unlockedHats.includes(current)) {
+        // An accessory that was equipped in an old save must stay wearable.
+        unlockedHats.push(current);
+    }
+}
+vault.setItem('catEquippedItems', JSON.stringify(equippedItems));
+vault.setItem('catEquippedHat', equippedItems.head);
+vault.setItem('catUnlockedHats', JSON.stringify(unlockedHats));
+
 function saveWardrobe() {
     vault.setItem('catFishCount', fishCount);
     vault.setItem('catUnlockedHats', JSON.stringify(unlockedHats));
     vault.setItem('catEquippedItems', JSON.stringify(equippedItems));
+    // Keep the legacy key in sync for older builds.
+    vault.setItem('catEquippedHat', equippedItems.head);
     let fd = document.getElementById('fish-display');
     if (fd) fd.innerText = fishCount;
 }
@@ -660,13 +684,21 @@ function showWardrobeMenu() {
     wardrobeItems.forEach(item => {
         let isUnlocked = unlockedHats.includes(item.id);
         let isEquipped = equippedItems[item.slot] === item.id;
+        const isEmptyOption = item.id === 'none';
 
         let card = document.createElement('div');
         card.className = `ach-card ${isUnlocked ? 'unlocked' : ''}`;
         card.style.justifyContent = 'space-between';
 
-        let btnText = isEquipped ? 'Надето ✅' : (isUnlocked ? 'Надеть' : `Купить (${item.price} 🐟)`);
-        let btnBg = isEquipped ? '#375c52' : (isUnlocked ? '#65455b' : '#936147');
+        let btnText = isEquipped ? 'Снять' : (isUnlocked ? 'Надеть' : `Купить (${item.price} 🐟)`);
+        let btnBg = isEquipped ? '#5a4250' : (isUnlocked ? '#65455b' : '#936147');
+        let btnDisabled = false;
+        if (isEmptyOption) {
+            const empty = equippedItems[item.slot] === 'none';
+            btnText = empty ? 'Пусто' : 'Снять';
+            btnBg = empty ? '#375c52' : '#5a4250';
+            btnDisabled = empty;
+        }
 
         card.innerHTML = `
             <div style="display:flex; align-items:center; gap:15px;">
@@ -676,12 +708,20 @@ function showWardrobeMenu() {
                     <p>${item.desc}</p>
                 </div>
             </div>
-            <button class="btn btn-small" style="background:${btnBg}; margin:0;">${btnText}</button>
+            <button class="btn btn-small" style="background:${btnBg}; margin:0;" ${btnDisabled ? 'disabled' : ''}>${btnText}</button>
         `;
 
         paintPreview(card.querySelector('canvas'),0);
         card.querySelector('button').onclick = () => {
-            if (isUnlocked) {
+            // Works for head, neck and face: the equipped item removes itself.
+            if (isEmptyOption || isEquipped) {
+                if (equippedItems[item.slot] === 'none') return;
+                equippedItems[item.slot] = 'none';
+                cue('shop');
+                saveWardrobe();
+                showToast(item.icon, 'Аксессуар снят', item.name);
+                showWardrobeMenu();
+            } else if (isUnlocked) {
                 cue('shop');equippedItems[item.slot] = item.id;
                 saveWardrobe();
                 showWardrobeMenu();
@@ -786,6 +826,67 @@ setTimeout(() => {
 let profiles = JSON.parse(vault.getItem('catGameSaves')) || [];
 let currentProfileId = null;
 let gameMode = 'normal';
+
+// Hard mode is deliberately account-scoped and stored apart from normal runs.
+// The object contains progress (currentLevel/bestLevel), points (fish collected
+// in Hard) and the same checkpoint fields a normal profile uses.
+const HARD_SAVE_KEY = 'catHardSave';
+function newHardSave() {
+    return {
+        id: 'hard',
+        name: 'Хард',
+        mode: 'hard',
+        currentLevel: 1,
+        bestLevel: 1,
+        points: 0,
+        stats: {
+            timePlayed: 0,
+            deaths: 0,
+            completions: 0,
+            hardcoreCompletions: 0,
+            fastestTimes: {},
+            bestRun: null,
+            maxEndlessHardcore: 0,
+            totalJumps: 0,
+            keysCollected: 0
+        },
+        levelTime: 0,
+        levelDeaths: 0,
+        takenKeys: [],
+        takenFish: [],
+        turtleUsed: false,
+        runTime: 0
+    };
+}
+function loadHardSave() {
+    let data = null;
+    try { data = JSON.parse(vault.getItem(HARD_SAVE_KEY)); } catch (e) { data = null; }
+    const save = newHardSave();
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return save;
+
+    Object.assign(save, data);
+    save.stats = Object.assign(newHardSave().stats, data.stats && typeof data.stats === 'object' ? data.stats : {});
+    if (!save.stats.fastestTimes || typeof save.stats.fastestTimes !== 'object') save.stats.fastestTimes = {};
+    for (const key of ['timePlayed', 'deaths', 'completions', 'hardcoreCompletions', 'maxEndlessHardcore', 'totalJumps', 'keysCollected']) {
+        save.stats[key] = Math.max(0, Number(save.stats[key]) || 0);
+    }
+    save.stats.bestRun = save.stats.bestRun == null ? null : Math.max(0, Number(save.stats.bestRun) || 0);
+    if (!Array.isArray(save.takenKeys)) save.takenKeys = [];
+    if (!Array.isArray(save.takenFish)) save.takenFish = [];
+    save.currentLevel = Math.min(100, Math.max(1, Math.floor(Number(save.currentLevel) || 1)));
+    save.bestLevel = Math.min(100, Math.max(save.currentLevel, Math.floor(Number(save.bestLevel) || 1)));
+    save.points = Math.max(0, Math.floor(Number(save.points) || 0));
+    save.levelTime = Math.max(0, Number(save.levelTime) || 0);
+    save.levelDeaths = Math.max(0, Math.floor(Number(save.levelDeaths) || 0));
+    save.runTime = Math.max(0, Number(save.runTime) || 0);
+    return save;
+}
+let hardSave = loadHardSave();
+function hasHardProgress() {
+    return (Number(hardSave.currentLevel) || 1) > 1 ||
+        (Number(hardSave.bestLevel) || 1) > 1 ||
+        (Number(hardSave.points) || 0) > 0;
+}
 function updateGlobalStats() {
     let totalTime = 0, totalDeaths = 0, totalComps = 0, totalHardcore = 0;
     let bestRun = Infinity;
@@ -804,6 +905,8 @@ function updateGlobalStats() {
     document.getElementById('st-deaths').innerText = totalDeaths;
     document.getElementById('st-completions').innerText = totalComps;
     document.getElementById('st-hardcore').innerText = totalHardcore;
+    document.getElementById('st-hard-level').innerText = Math.max(1, Number(hardSave.bestLevel) || 1);
+    document.getElementById('st-hard-points').innerText = Math.max(0, Number(hardSave.points) || 0);
     document.getElementById('st-max-eh').innerText = maxEH;
     document.getElementById('st-best-run').innerText = bestRun === Infinity ? '-' : formatTime(bestRun);
 
@@ -825,6 +928,8 @@ function updateGlobalStats() {
 
 function saveProfiles() {
     vault.setItem('catGameSaves', JSON.stringify(profiles));
+    // Hard progress never enters catGameSaves; it always lives in its own key.
+    vault.setItem(HARD_SAVE_KEY, JSON.stringify(hardSave));
 }
 
 function formatTime(seconds) {
@@ -840,6 +945,20 @@ function showScreen(id) {
     if (id) document.getElementById(id).style.display = 'flex';
     document.getElementById('game-container').style.display = 'none';
     if(id==='main-menu')refreshMenu();
+    if(id==='mode-screen')refreshModeScreen();
+}
+function hardProgressLabel(){
+    const level=Math.max(1,Number(hardSave.currentLevel)||1);
+    const best=Math.max(level,Number(hardSave.bestLevel)||1);
+    const points=Math.max(0,Number(hardSave.points)||0);
+    if(level>1)return `Хард — ур. ${level} · 🐟 ${points}`;
+    if(best>1)return `Хард — рекорд ур. ${best} · 🐟 ${points}`;
+    return `Хард — ур. 1 · 🐟 ${points}`;
+}
+function refreshModeScreen(){
+    const btn=document.getElementById('hard-mode-btn');
+    if(!btn)return;
+    btn.textContent=hasHardProgress()?hardProgressLabel():'Хард (Генерация 100 ур.)';
 }
 
 function refreshMenu(){
@@ -872,7 +991,36 @@ function showSaveSelect(action) {
     list.innerHTML = '';
     
     if (action === 'load') {
-        if (!profiles.length) list.textContent = 'Пока нет сохранений. Начни новую игру!';
+        if (!profiles.length && !hasHardProgress()) list.textContent = 'Пока нет сохранений. Начни новую игру!';
+        if (hasHardProgress()) {
+            let row = document.createElement('div');
+            row.className = 'menu-row';
+
+            let btn = document.createElement('button');
+            btn.className = 'btn btn-small';
+            btn.style.flex = '1';
+            btn.style.margin = '0';
+            btn.textContent = hardProgressLabel();
+            btn.onclick = () => {
+                gameMode = 'hard';
+                startGame('hard');
+            };
+            let delBtn = document.createElement('button');
+            delBtn.className = 'btn btn-small del-btn';
+            delBtn.style.margin = '0';
+            delBtn.innerHTML = '❌';
+            delBtn.onclick = () => {
+                if (confirm('Сбросить прогресс режима Хард?')) {
+                    hardSave = newHardSave();
+                    saveProfiles();
+                    showSaveSelect('load');
+                }
+            };
+
+            row.appendChild(btn);
+            row.appendChild(delBtn);
+            list.appendChild(row);
+        }
         profiles.forEach((p, index) => {
             let row = document.createElement('div');
             row.className = 'menu-row';
@@ -881,7 +1029,7 @@ function showSaveSelect(action) {
             btn.className = 'btn btn-small';
             btn.style.flex = '1';
             btn.style.margin = '0';
-            const modeNames = { normal: 'Обычный', timeattack: 'На время', hardcore: 'Хардкор', challenge: 'Челлендж', adventure: 'Приключение', endless: 'Бесконечный', endless_hardcore: 'Беск. Хардкор' };
+            const modeNames = { normal: 'Обычный', hard: 'Хард', timeattack: 'На время', hardcore: 'Хардкор', challenge: 'Челлендж', adventure: 'Приключение', endless: 'Бесконечный', endless_hardcore: 'Беск. Хардкор' };
             btn.textContent = `${p.name} — ${modeNames[p.mode] || 'Обычный'} (Ур. ${p.currentLevel})`;
             btn.onclick = () => {
                 currentProfileId = p.id;
@@ -947,6 +1095,7 @@ function showStatsMenu() {
 }
 
 function getCurrentProfile() {
+    if (gameMode === 'hard') return hardSave;
     return profiles.find(p => p.id === currentProfileId);
 }
 let currentLevelNum = 1;
@@ -954,55 +1103,458 @@ let maxLevel = 100;
 let levelData = null;
 let cameraX = 0;
 let cameraY = 0;
-let gameState = 'MENU'; 
-const player = { x: 0, y: 0, w: 34, h: 34, vy: 0, grounded: false };
+let gameState = 'MENU';
+const player = {
+    x: 0, y: 0, w: 34, h: 34, vx: 0, vy: 0,
+    grounded: false, onIce: false, hasShield: false, invuln: 0, platform: null
+};
 const held = new Set();
-const colors = ['red', 'green', 'blue'];
-const keyColors = ['#e64052', '#188a59', '#416ed0'];
+const LEGACY_KEY_ORDER = ['red', 'green', 'blue'];
+const KEY_COLORS = { red: '#e64052', green: '#188a59', blue: '#416ed0', yellow: '#ffe2a6' };
 let jumpBuffer=0,edgeGrace=0;
-let jumpQueued = false, levelTime = 0, levelDeaths = 0;
+let jumpQueued = false, interactQueued = false, levelTime = 0, levelDeaths = 0;
 let frame = 0, lastFrame = 0, accumulator = 0;
+let spriteFlip = false;
 const step = 1 / 120;
+// Per-second equivalents of the source fragment's 60 fps values.
+const PHYS = {
+    speed: 360, jump: -780, gravity: 2340, maxFall: 900,
+    iceAccel: 1620, iceMax: 510,
+    iceFriction: Math.pow(0.96, 60 * step),
+    friction: Math.pow(0.8, 60 * step),
+    windAccel: 3780, windMax: 330, spring: -1110,
+    enemySpeed: 120
+};
+// Little notes hidden on adventure levels. They are flavour, not required for the gate.
+const loveNotesForOlya = [
+    'Ты — моё самое тёплое место на этой крыше.',
+    'Даже самый высокий дом не выше твоей улыбки.',
+    'Спасибо, что прыгаешь по жизни вместе со мной.',
+    'Если упадёшь — я всегда рядом, чтобы помочь.',
+    'Каждая крыша становится домом, когда ты рядом.',
+    'Ты храбрее всех котов, которых я знаю.',
+    'Одна рыбка — хорошо, а ты — целое море счастья.',
+    'Пусть все твои падения заканчиваются мягко.'
+];
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const overlaps = (a, b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
 
-function generateLevel(n, mode) {
-    const platforms = [], keys = [], fishes = [], hazards = [];
-    const vertical = mode === 'challenge' || mode === 'adventure';
-    const count = 9 + Math.min(6, Math.floor(n / 7));
-    let x = vertical ? 120 : 50, y = 410;
-    for (let i = 0; i < count; i++) {
-        const wave = Math.sin(n * 1.7 + i * 2.3);
-        if (i && vertical) {
-            const lane = i % 6;
-            x = 120 + Math.min(lane, 6-lane) * 195;
-            y += mode === 'challenge' ? -86 : 92;
-        } else if (i) {
-            x += platforms[i-1].w + 50 + Math.round((wave+1)*20);
-            y = 410 + Math.round(wave * 45);
-        }
-        const w = 170 + Math.round((1+wave)*16);
-        platforms.push({x,y,w,h:24});
-        const item = {x:x+w/2-12,y:y-35,w:24,h:28};
-        const color = [2,Math.floor(count/2),count-2].indexOf(i);
-        if (color >= 0) keys.push({...item,color});
-        else if (i && i < count-1) fishes.push({...item,id:i});
-        if (color < 0 && i % 4 === 3 && i < count-1) {
-            const type = mode === 'challenge' ? 'ghost' : mode === 'adventure' ? 'cat' : 'spike';
-            hazards.push({x:x+50,y:y-22,w:26,h:22,origin:x+50,type});
-        }
-    }
-    const end = platforms[count-1];
-    return {platforms,keys,fishes,hazards,gate:{x:end.x+end.w-65,y:end.y-68,w:48,h:68},
-        width:vertical?1000:end.x+end.w+50, top:Math.min(0,end.y-320),
-        bottom:Math.max(600,end.y+180)};
+// Deterministic per-level RNG: the layout is stable across reloads so keys,
+// fish and saves keep their meaning, while still varying between levels.
+function levelRng(n, mode) {
+    let h = 2166136261;
+    const seed = mode + ':' + n;
+    for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    let a = h >>> 0;
+    return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
 }
 
+function generateLevel(n, mode, seedN = n) {
+    // Hard mode keeps the level-100 difficulty/logic but uses the current
+    // Hard level as its RNG seed, so every Hard level is a different layout.
+    const rand = levelRng(seedN, mode);
+    const level = {
+        platforms: [], keys: [], fishes: [], spikes: [], enemies: [],
+        springs: [], notes: [], buttons: [], lasers: [],
+        windZones: [], portals: [], colorBarriers: [],
+        timedButtons: [], timedBridges: [], crates: [],
+        kittens: [], milks: [],
+        gate: { x: 0, y: 0, w: 48, h: 68, open: false },
+        width: 1000, minY: 0, maxY: 720, top: 0, bottom: 720
+    };
+
+    // === ADVENTURE: descent through roofs, three colour keys, traps ===
+    if (mode === 'adventure') {
+        level.width = BASE_WIDTH;
+        const startY = 240;
+        const start = { x: 320, y: startY, w: 360, h: 25, type: 'solid' };
+        level.platforms.push(start);
+        level.start = start;
+
+        let currentY = startY;
+        let lastCenterX = 500;
+        const floors = [start];
+        const floorsCount = 14 + Math.min(n, 6);
+
+        for (let i = 0; i < floorsCount; i++) {
+            currentY += 100 + rand() * 25;
+            const pWidth = 175 + rand() * 175;
+            let dir = lastCenterX > BASE_WIDTH / 2 ? -1 : 1;
+            if (rand() < 0.2) dir *= -1;
+            const offset = 180 + rand() * 210;
+            let px = lastCenterX + dir * offset - pWidth / 2;
+            if (px < 40) px = 40 + rand() * 40;
+            if (px + pWidth > BASE_WIDTH - 40) px = BASE_WIDTH - 40 - pWidth - rand() * 40;
+
+            let type = 'solid';
+            let moveProps = {};
+            const rType = rand();
+            if (i > 0 && i < floorsCount - 1) {
+                if (rType < 0.22) {
+                    type = 'moving';
+                    const axis = rand() < 0.75 ? 'x' : 'y';
+                    moveProps = {
+                        axis,
+                        startX: px,
+                        startY: currentY,
+                        range: axis === 'x' ? 85 : 30,
+                        speed: (1.5 + rand() * 0.7) * 60,
+                        dir: rand() < 0.5 ? 1 : -1,
+                        dx: 0, dy: 0
+                    };
+                } else if (rType < 0.42) {
+                    type = 'ice';
+                }
+            }
+
+            const plat = { x: px, y: currentY, w: pWidth, h: 20, type, ...moveProps };
+            level.platforms.push(plat);
+            floors.push(plat);
+            lastCenterX = px + pWidth / 2;
+
+            if (rand() < 0.5) {
+                const sideW = 135 + rand() * 90;
+                const sideX = px > 460 ? 40 + rand() * 50 : BASE_WIDTH - 40 - sideW - rand() * 50;
+                if (sideX + sideW + 120 < px || px + pWidth + 120 < sideX) {
+                    const side = { x: sideX, y: currentY + (rand() * 14 - 7), w: sideW, h: 20, type: 'solid' };
+                    level.platforms.push(side);
+                    floors.push(side);
+                }
+            }
+
+            if (n > 1 && type === 'solid' && level.enemies.length < 2 && rand() < 0.25 && pWidth > 220) {
+                level.enemies.push({
+                    x: px + 30, y: currentY - 30, w: 30, h: 30,
+                    vx: PHYS.enemySpeed, alive: true,
+                    minX: px + 5, maxX: px + pWidth - 35
+                });
+            }
+            if (type === 'solid' && rand() < 0.25 && pWidth > 200) {
+                level.platforms.push({
+                    x: px + pWidth * 0.25, y: currentY - 40, w: 40, h: 40,
+                    type: 'pushable', vy: 0, grounded: false
+                });
+            }
+            if (type === 'solid' && rand() < 0.22 && pWidth > 160) {
+                level.springs.push({ x: px + pWidth - 45, y: currentY - 12, w: 30, h: 12, bounceAnim: 0 });
+            }
+            if (type === 'solid' && rand() < 0.22 && pWidth > 170) {
+                level.crates.push({
+                    x: px + pWidth * 0.5 - 18, y: currentY - 36, w: 36, h: 36,
+                    broken: false, loot: rand() < 0.5 ? 'fish' : 'milk'
+                });
+            }
+        }
+
+        let solidFloors = floors.filter(p => p.type === 'solid');
+        if (solidFloors.length < 4) solidFloors = floors;
+
+        // Spread the three keys over different solid roofs.
+        const picks = [0.25, 0.55, 0.8].map(f => Math.min(solidFloors.length - 1, Math.floor(solidFloors.length * f)));
+        const uniquePicks = [...new Set(picks)];
+        while (uniquePicks.length < 3) uniquePicks.push(Math.min(solidFloors.length - 1, uniquePicks[uniquePicks.length - 1] + 1));
+        for (let i = 0; i < 3; i++) {
+            const p = solidFloors[uniquePicks[i]];
+            level.keys.push({
+                x: p.x + p.w * 0.65 - 15, y: p.y - 45,
+                w: 30, h: 30, color: LEGACY_KEY_ORDER[i], taken: false
+            });
+        }
+
+        // A red barrier in the second half opens after the red key.
+        if (solidFloors.length >= 6) {
+            const bp = solidFloors[Math.floor(solidFloors.length * 0.6)];
+            level.colorBarriers.push({
+                x: bp.x + bp.w / 2 - 10, y: bp.y - 95,
+                w: 20, h: 95, color: 'red', open: false
+            });
+        }
+
+        const windX = rand() < 0.5 ? 60 : BASE_WIDTH - 130;
+        const windY = startY + 260;
+        level.windZones.push({
+            x: windX, y: windY, w: 70, h: 320,
+            particles: Array.from({ length: 12 }, () => ({
+                x: windX + rand() * 70,
+                y: windY + rand() * 320,
+                speed: 2 + rand() * 2
+            }))
+        });
+
+        if (solidFloors.length >= 5) {
+            const topP = solidFloors[0];
+            const botP = solidFloors[solidFloors.length - 2];
+            level.portals.push({
+                inX: botP.x + 25, inY: botP.y - 36,
+                outX: topP.x + topP.w - 60, outY: topP.y - 36,
+                w: 36, h: 36, cooldown: 0
+            });
+        }
+
+        if (solidFloors.length >= 4) {
+            const mp = solidFloors[1];
+            level.timedButtons.push({ x: mp.x + 20, y: mp.y - 10, w: 45, h: 10, timer: 0 });
+            const dirBridge = mp.x < BASE_WIDTH / 2 ? 1 : -1;
+            const startBridgeX = dirBridge === 1 ? mp.x + mp.w + 30 : mp.x - 120;
+            level.timedBridges.push({ x: startBridgeX, y: mp.y, w: 90, h: 16, active: false });
+            level.timedBridges.push({ x: startBridgeX + dirBridge * 120, y: mp.y - 25, w: 90, h: 16, active: false });
+        }
+
+        if (n % 2 === 1 && solidFloors.length >= 4) {
+            const kp = solidFloors[Math.floor(solidFloors.length * 0.45)];
+            level.kittens.push({ x: kp.x + 25, y: kp.y - 24, w: 22, h: 22, rescued: false });
+        }
+
+        if (solidFloors.length >= 3) {
+            const mp = solidFloors[Math.floor(solidFloors.length * 0.35)];
+            level.milks.push({ x: mp.x + mp.w / 2 - 14, y: mp.y - 32, w: 28, h: 28, taken: false });
+        }
+
+        const fishFloors = floors.filter(fp =>
+            !level.keys.some(k => k.x + 15 >= fp.x && k.x + 15 <= fp.x + fp.w));
+        const fishPool = fishFloors.length >= 3 ? fishFloors : floors;
+        for (let f = 0; f < 3; f++) {
+            const fp = fishPool[(f * 3 + 1) % fishPool.length];
+            level.fishes.push({ x: fp.x + fp.w / 2 - 14, y: fp.y - 38, w: 28, h: 28, id: f, taken: false });
+        }
+
+        if (solidFloors.length > 2) {
+            const np = solidFloors[Math.floor(solidFloors.length / 2)];
+            level.notes.push({
+                x: np.x + np.w / 2 - 15, y: np.y - 45, w: 30, h: 30,
+                taken: false, text: loveNotesForOlya[(n - 1) % loveNotesForOlya.length]
+            });
+        }
+
+        const finalY = currentY + 135;
+        level.platforms.push({ x: 0, y: finalY, w: BASE_WIDTH, h: 100, type: 'solid' });
+        level.gate.x = BASE_WIDTH - 130;
+        level.gate.y = finalY - level.gate.h;
+        level.platforms.push({ x: BASE_WIDTH - 220, y: finalY - 260, w: 220, h: 140, type: 'solid' });
+        level.lasers.push({ x: BASE_WIDTH - 210, y: finalY - 120, w: 12, h: 120, active: true });
+        level.buttons.push({ x: 300, y: finalY - 10, w: 50, h: 10, pressed: false });
+        level.platforms.push({ x: 160, y: finalY - 40, w: 40, h: 40, type: 'pushable', vy: 0, grounded: false });
+
+        level.maxY = finalY + 100;
+        level.minY = 0;
+        level.top = 0;
+        level.bottom = level.maxY;
+        return level;
+    }
+
+    // === CHALLENGE: vertical climb with ghost roofs ===
+    if (mode === 'challenge') {
+        level.width = BASE_WIDTH;
+        level.maxY = 700;
+        level.bottom = 700;
+
+        const start = { x: 400, y: 500, w: 200, h: 100, type: 'solid' };
+        level.platforms.push(start);
+        level.start = start;
+        let highestY = 500;
+        const solidPlatforms = [start];
+        let numFloors = Math.min(60, 20 + Math.floor(n * 1.2));
+        let last = start;
+        let climbDir = rand() < 0.5 ? 1 : -1;
+
+        for (let i = 0; i < numFloors; i++) {
+            const pw = 115 + rand() * 25;
+            const dy = 72 + rand() * 10;
+            if (last.x < 190) climbDir = 1;
+            else if (last.x + last.w > BASE_WIDTH - 190) climbDir = -1;
+            else if (rand() < 0.35) climbDir *= -1;
+
+            const dx = climbDir * (135 + rand() * 40);
+            let px = last.x + last.w / 2 + dx - pw / 2;
+            const py = last.y - dy;
+            if (px < 50) px = 50;
+            if (px + pw > BASE_WIDTH - 50) px = BASE_WIDTH - 50 - pw;
+
+            const plat = { x: px, y: py, w: pw, h: 20, type: 'solid' };
+            level.platforms.push(plat);
+            solidPlatforms.push(plat);
+            last = plat;
+            if (py < highestY) highestY = py;
+
+            if (rand() < 0.7) {
+                const extraPw = 65 + rand() * 35;
+                const extraDx = -climbDir * (165 + rand() * 55);
+                const extraPx = plat.x + plat.w / 2 + extraDx - extraPw / 2;
+                const extraPy = py - 10 - rand() * 15;
+                if (extraPx >= 50 && extraPx + extraPw <= BASE_WIDTH - 50) {
+                    let overlap = false;
+                    for (const p of level.platforms) {
+                        if (extraPx < p.x + p.w + 35 && extraPx + extraPw > p.x - 35 &&
+                            extraPy < p.y + p.h + 95 && extraPy + 20 > p.y - 95) {
+                            overlap = true; break;
+                        }
+                    }
+                    if (!overlap) {
+                        const isGhost = rand() < 0.8;
+                        const extra = { x: extraPx, y: extraPy, w: extraPw, h: 20, type: isGhost ? 'ghost' : 'solid' };
+                        level.platforms.push(extra);
+                        if (!isGhost) solidPlatforms.push(extra);
+                    }
+                }
+            }
+        }
+
+        const finalDy = 60 + rand() * 15;
+        const finalPw = 200;
+        const shiftDir = last.x > BASE_WIDTH / 2 ? -1 : 1;
+        let finalPx = last.x + last.w / 2 - finalPw / 2 + shiftDir * 70;
+        if (finalPx < 50) finalPx = 50;
+        if (finalPx + finalPw > BASE_WIDTH - 50) finalPx = BASE_WIDTH - 50 - finalPw;
+        const finalPy = last.y - finalDy;
+        const gatePlat = { x: finalPx, y: finalPy, w: finalPw, h: 20, type: 'solid' };
+        level.platforms.push(gatePlat);
+        solidPlatforms.push(gatePlat);
+        level.gate.x = finalPx + finalPw / 2 - level.gate.w / 2;
+        level.gate.y = finalPy - level.gate.h;
+        if (finalPy < highestY) highestY = finalPy;
+
+        const midPlats = solidPlatforms.filter(p => p.y < 350 && p.y > highestY + 150);
+        const keyPlat = midPlats.length ? midPlats[Math.floor(rand() * midPlats.length)] : gatePlat;
+        level.keys.push({
+            x: keyPlat.x + keyPlat.w / 2 - 15, y: keyPlat.y - 40,
+            w: 30, h: 30, color: 'yellow', taken: false
+        });
+
+        const fishHosts = solidPlatforms.filter(p => p !== keyPlat && p !== start);
+        for (let f = 0; f < 2 && fishHosts.length; f++) {
+            const fp = fishHosts.splice(Math.floor(rand() * fishHosts.length), 1)[0];
+            level.fishes.push({
+                x: fp.x + fp.w / 2 - 14, y: fp.y - 38,
+                w: 28, h: 28, id: f, taken: false
+            });
+        }
+
+        level.minY = highestY - 300;
+        level.top = level.minY;
+        return level;
+    }
+
+    // === NORMAL / HARDCORE / TIMEATTACK / ENDLESS: horizontal rooftops ===
+    let levelWidth = 1000 + n * 50;
+    if (n === 100) levelWidth = 3000;
+
+    const first = { x: 0, y: 500, w: 300, h: 100, type: 'solid' };
+    level.platforms.push(first);
+    level.start = first;
+    let currentX = 300;
+
+    while (currentX < levelWidth - 500) {
+        let pWidth = 180 - Math.min(n, 100) * 0.5 + rand() * 60;
+        if (pWidth < 100) pWidth = 100;
+        let maxGap = 70 + Math.min(n, 100) * 0.8;
+        if (n === 100) maxGap = 180;
+        const gap = maxGap * 0.4 + rand() * maxGap * 0.6;
+        level.platforms.push({ x: currentX, y: 500, w: pWidth, h: 100, type: 'solid' });
+
+        if (n > 15 && rand() < 0.4 && pWidth > 140) {
+            const spikeX = currentX + 50 + rand() * (pWidth - 130);
+            level.spikes.push({ x: spikeX, y: 480, w: 30, h: 20 });
+        }
+        currentX += pWidth + gap;
+    }
+
+    level.platforms.push({ x: currentX, y: 500, w: 400, h: 100, type: 'solid' });
+    level.gate.x = currentX + 200;
+    level.gate.y = 500 - level.gate.h;
+    level.width = currentX + 400;
+
+    let numFloat = Math.floor(n / 8) + 2;
+    if (n === 100) numFloat = 30;
+    const placedPlatforms = [...level.platforms];
+
+    for (let i = 0; i < numFloat; i++) {
+        let placed = false;
+        let attempts = 0;
+        while (!placed && attempts < 100) {
+            attempts++;
+            const base = placedPlatforms[Math.floor(rand() * placedPlatforms.length)];
+            const dy = 40 + rand() * 65;
+            const dx = (rand() * 2 - 1) * 130;
+            const pw = 80 + rand() * 60;
+            const px = base.x + base.w / 2 + dx - pw / 2;
+            const py = base.y - dy - 20;
+            if (py < 210) continue;
+            if (px < 150 || px + pw > level.width - 400) continue;
+
+            let overlap = false;
+            for (const p of level.platforms) {
+                if (px < p.x + p.w + 10 && px + pw > p.x - 10 &&
+                    py < p.y + p.h + 10 && py + 20 > p.y - 10) { overlap = true; break; }
+                if (px < p.x + p.w && px + pw > p.x) {
+                    if (py + 20 < p.y && p.y - (py + 20) < 70) overlap = true;
+                    if (py > p.y + p.h && py - (p.y + p.h) < 70) overlap = true;
+                }
+            }
+            if (overlap) continue;
+
+            const isGhost = n === 100 && rand() < 0.3;
+            const newPlat = { x: px, y: py, w: pw, h: 20, type: isGhost ? 'ghost' : 'solid' };
+            level.platforms.push(newPlat);
+            placedPlatforms.push(newPlat);
+            placed = true;
+            if (n === 100 && rand() < 0.5) level.spikes.push({ x: px + 20, y: py - 20, w: 20, h: 20 });
+        }
+    }
+
+    let validKeyPlatforms = level.platforms.filter(p =>
+        p.x > 100 && p.x + p.w < level.width - 400 && p.type === 'solid');
+    if (!validKeyPlatforms.length) validKeyPlatforms = [level.platforms[0]];
+    const keyPlatform = validKeyPlatforms[Math.floor(rand() * validKeyPlatforms.length)];
+    level.keys.push({
+        x: keyPlatform.x + keyPlatform.w / 2 - 15, y: keyPlatform.y - 40,
+        w: 30, h: 30, color: 'yellow', taken: false
+    });
+
+    // A few fish give the horizontal runs something to collect besides the key.
+    const fishHosts = level.platforms.filter(p =>
+        p.type === 'solid' && p !== first && p !== keyPlatform &&
+        p.x > 120 && p.x + p.w < level.width - 380);
+    for (let f = 0; f < 3 && fishHosts.length; f++) {
+        const fp = fishHosts.splice(Math.floor(rand() * fishHosts.length), 1)[0];
+        level.fishes.push({
+            x: fp.x + fp.w / 2 - 14, y: fp.y - 38,
+            w: 28, h: 28, id: f, taken: false
+        });
+    }
+
+    if (n === 100) {
+        level.spikes.push({ x: 500, y: 460, w: 40, h: 40 });
+        level.spikes.push({ x: 800, y: 460, w: 40, h: 40 });
+        level.spikes.push({ x: 1100, y: 460, w: 40, h: 40 });
+    }
+
+    level.top = 0;
+    level.bottom = 720;
+    level.maxY = 720;
+    return level;
+}
+
+function syncShieldUI() {
+    const el = document.getElementById('shield-ui');
+    if (el) el.style.display = player.hasShield ? 'inline' : 'none';
+}
 function respawn() {
-    const p = levelData.platforms[0];
-    Object.assign(player,{x:p.x+20,y:p.y-player.h,vy:0,grounded:true});
-    jumpQueued = false;jumpBuffer=edgeGrace=0;
-    petState.x=player.x+5;petState.y=player.y+22;
+    const start = levelData.start || levelData.platforms[0];
+    Object.assign(player, {
+        x: start.x + (start.w - player.w) / 2,
+        y: start.y - player.h,
+        vx: 0, vy: 0, grounded: true, onIce: false,
+        hasShield: false, invuln: 0, platform: start
+    });
+    jumpQueued = false; interactQueued = false; jumpBuffer = edgeGrace = 0;
+    petState.x = player.x - 32; petState.y = player.y + 22;
+    syncShieldUI();
     updateCamera();
 }
 function updateCamera() {
@@ -1013,31 +1565,84 @@ function updateCamera() {
 function loadLevel() {
     particles.length=0;
     const profile = getCurrentProfile();
-    levelData = generateLevel(currentLevelNum,gameMode);
-    levelData.keys.forEach(k => k.taken = (profile.takenKeys || []).includes(k.color));
-    levelData.fishes.forEach(f => f.taken = (profile.takenFish || []).includes(f.id));
+    if (gameMode === 'hard') {
+        // Every Hard level uses the level-100 generation logic; only the RNG
+        // seed changes so the layouts differ while staying at max difficulty.
+        levelData = generateLevel(100, 'hard', currentLevelNum);
+    } else {
+        // Endless keeps increasing its counter but reuses the hardest layout.
+        const genNum = gameMode.startsWith('endless') && currentLevelNum > 100 ? 100 : currentLevelNum;
+        levelData = generateLevel(genNum, gameMode);
+    }
+
+    // Old saves stored key colours as indexes 0..2. Horizontal levels used to
+    // need all three coloured keys; if the whole set was collected, keep the
+    // gate open after the switch to the new single-key layout.
+    const savedKeys = (profile.takenKeys || []).map(c => typeof c === 'number' ? LEGACY_KEY_ORDER[c] : c);
+    const legacySetComplete = LEGACY_KEY_ORDER.every(c => savedKeys.includes(c));
+    levelData.keys.forEach(k => {
+        k.taken = savedKeys.includes(k.color) ||
+            (gameMode !== 'adventure' && k.color === 'yellow' && legacySetComplete);
+    });
+    const savedFish = profile.takenFish || [];
+    levelData.fishes.forEach(f => f.taken = savedFish.includes(f.id));
+
     levelDeaths = profile.levelDeaths || 0;
     levelTime = profile.levelTime || 0;
     petFallSaveUsed = !!profile.turtleUsed;
+    document.body.classList.toggle('adventure-mode', gameMode === 'adventure');
     respawn();
     syncHUD();
 }
 function syncHUD() {
     document.getElementById('level-display').textContent = currentLevelNum;
     document.getElementById('max-level-display').textContent = Number.isFinite(maxLevel) ? maxLevel : '∞';
-    document.getElementById('fish-display').textContent = fishCount;
-    for (const k of levelData.keys)
-        document.getElementById('key-'+colors[k.color]).classList.toggle('active',!!k.taken);
-    document.getElementById('timer-ui').style.display = ['timeattack','challenge'].includes(gameMode) ? 'block' : 'none';
+    const fishDisplay = document.getElementById('fish-display');
+    fishDisplay.textContent = gameMode === 'hard' ? hardSave.points : fishCount;
+    fishDisplay.title = gameMode === 'hard' ? 'Очки режима Хард' : '';
+
+    const wanted = gameMode === 'adventure' ? LEGACY_KEY_ORDER : ['yellow'];
+    const status = document.getElementById('key-status');
+    const signature = gameMode;
+    if (status.dataset.signature !== signature) {
+        status.dataset.signature = signature;
+        status.replaceChildren(...wanted.map(color => {
+            const slot = document.createElement('span');
+            slot.className = 'key-slot';
+            slot.id = 'key-' + color;
+            slot.style.setProperty('--key', KEY_COLORS[color]);
+            return slot;
+        }));
+    }
+    for (const color of wanted) {
+        const slot = document.getElementById('key-' + color);
+        if (slot) slot.classList.toggle('active', levelData.keys.some(k => k.color === color && k.taken));
+    }
+    document.getElementById('timer-ui').style.display =
+        ['timeattack', 'hardcore', 'challenge', 'endless_hardcore', 'hard'].includes(gameMode) ? 'block' : 'none';
 }
 function startGame(mode, startLevel = 1) {
     gameMode = mode;
     maxLevel = mode.startsWith('endless') ? Infinity : mode === 'timeattack' ? 1 : 100;
-    currentLevelNum = startLevel > maxLevel ? 1 : startLevel;
-    const profile = getCurrentProfile();
-    profile.mode = mode;
-    profile.currentLevel = currentLevelNum;
-    profile.runTime ||= 0;
+    if (mode === 'hard') {
+        // Reload so the separate Hard save is the source of truth. With no
+        // explicit level, the mode button resumes the saved Hard progress.
+        hardSave = loadHardSave();
+        const resumeLevel = startLevel > 1 ? startLevel : hardSave.currentLevel;
+        currentLevelNum = Math.min(maxLevel, Math.max(1, Math.floor(Number(resumeLevel) || 1)));
+        hardSave.mode = 'hard';
+        hardSave.currentLevel = currentLevelNum;
+        hardSave.bestLevel = Math.max(Number(hardSave.bestLevel) || 1, currentLevelNum);
+        hardSave.runTime ||= 0;
+    } else {
+        currentLevelNum = startLevel > maxLevel ? 1 : startLevel;
+        const profile = getCurrentProfile();
+        profile.mode = mode;
+        profile.currentLevel = currentLevelNum;
+        profile.runTime ||= 0;
+    }
+    player.hasShield = false;
+    player.invuln = 0;
     loadLevel();
     saveProfiles();
     resumeGame();
@@ -1076,11 +1681,13 @@ function closeCutscene() {
 }
 function resetCheckpoint(profile,n) {
     Object.assign(profile,{currentLevel:n,turtleUsed:false,takenFish:[],takenKeys:[],levelTime:0,levelDeaths:0});
+    if (gameMode === 'hard') profile.bestLevel = Math.max(Number(profile.bestLevel) || 1, n);
     currentLevelNum = n;
 }
 function finishLevel() {
     const p = getCurrentProfile(), stats = p.stats;
     const n = currentLevelNum;
+    if (gameMode === 'hard') p.bestLevel = Math.max(Number(p.bestLevel) || 1, n);
     stats.fastestTimes[n] = Math.min(stats.fastestTimes[n] || Infinity,levelTime);
     if (n === 1) unlockAchievement('first_step');
     if (n === 50) unlockAchievement('halfway');
@@ -1131,87 +1738,431 @@ function die(fell) {
     cue('fall');speakLine('retry');
     p.levelDeaths = ++levelDeaths;
     if (++p.stats.deaths >= 10) unlockAchievement('death_10');
+    player.hasShield = false;
+    player.invuln = 0;
     if (gameMode.includes('hardcore')) {
         resetCheckpoint(p,1);
         p.runTime = 0;
         loadLevel();
         showToast('🐾','Новый забег','Снова с первого уровня');
-    } else respawn();
+    } else {
+        respawn();
+    }
     saveProfiles();
 }
+
+function tryConsumeShield() {
+    if (player.invuln > 0) return true;
+    if (player.hasShield) {
+        player.hasShield = false;
+        player.invuln = 1.5;
+        player.vy = -720;
+        syncShieldUI();
+        showToast('🥛', 'Щит спас тебя!', 'Молочко поглотило удар!');
+        cue('save');
+        return true;
+    }
+    return false;
+}
+
+function updateMovingPlatforms() {
+    for (const p of levelData.platforms) {
+        if (p.type !== 'moving') continue;
+        const oldX = p.x, oldY = p.y;
+        if (p.axis === 'y') {
+            p.y += p.speed * 0.7 * p.dir * step;
+            if (p.y > p.startY + p.range || p.y < p.startY - p.range) p.dir *= -1;
+        } else {
+            p.x += p.speed * p.dir * step;
+            const min = Math.max(20, p.startX - p.range);
+            const max = Math.min(levelData.width - p.w - 20, p.startX + p.range);
+            if (p.x > max) { p.x = max; p.dir = -1; }
+            else if (p.x < min) { p.x = min; p.dir = 1; }
+        }
+        p.dx = p.x - oldX;
+        p.dy = p.y - oldY;
+    }
+}
+
+function boxCanMove(box, dx) {
+    if (box.x + dx < 0 || box.x + dx + box.w > levelData.width) return false;
+    for (const other of levelData.platforms) {
+        if (other === box || other.type === 'ghost') continue;
+        if (box.x + dx < other.x + other.w && box.x + dx + box.w > other.x &&
+            box.y < other.y + other.h - 2 && box.y + box.h > other.y + 2) return false;
+    }
+    return true;
+}
+
+function updatePushables() {
+    for (const box of levelData.platforms) {
+        if (box.type !== 'pushable') continue;
+        const oldBottom = box.y + box.h;
+        box.vy = Math.min((box.vy || 0) + PHYS.gravity * step, PHYS.maxFall);
+        box.y += box.vy * step;
+        box.grounded = false;
+        for (const other of levelData.platforms) {
+            if (other === box || other.type === 'ghost') continue;
+            if (!overlaps(box, other)) continue;
+            if (box.vy >= 0 && oldBottom <= other.y + 8 && box.y + box.h >= other.y) {
+                box.y = other.y - box.h;
+                box.vy = 0;
+                box.grounded = true;
+                if (other.type === 'moving') {
+                    box.x += other.dx || 0;
+                    box.y += other.dy || 0;
+                }
+            }
+        }
+        if (box.y > levelData.bottom + 200) {
+            box.y = 200;
+            box.x = 480;
+            box.vy = 0;
+        }
+    }
+}
+
+function updateEnemies() {
+    for (const e of levelData.enemies || []) {
+        if (!e.alive) continue;
+        e.x += e.vx * step;
+        if (e.x < e.minX) { e.x = e.minX; e.vx = Math.abs(e.vx); }
+        if (e.x + e.w > e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.vx); }
+    }
+}
+
+function resolveHorizontal(oldX) {
+    for (const b of levelData.platforms) {
+        if (b.type === 'ghost') continue;
+        if (!overlaps(player, b)) continue;
+        // Standing exactly on top of a roof is not a horizontal collision.
+        if (player.y + player.h <= b.y + 0.01) continue;
+        if (b.type === 'pushable') {
+            const push = Math.abs(player.vx) * 0.75 * step;
+            if (push <= 0) continue;
+            const dir = player.vx > 0 ? 1 : -1;
+            const dx = dir * push;
+            if (boxCanMove(b, dx)) {
+                b.x += dx;
+                player.x = dir > 0 ? b.x - player.w : b.x + b.w;
+            } else {
+                player.x = dir > 0 ? b.x - player.w : b.x + b.w;
+            }
+            continue;
+        }
+        if (oldX + player.w <= b.x + 0.01) player.x = b.x - player.w;
+        else if (oldX >= b.x + b.w - 0.01) player.x = b.x + b.w;
+        else if (player.vx > 0) player.x = b.x - player.w;
+        else if (player.vx < 0) player.x = b.x + b.w;
+    }
+
+    for (const cr of levelData.crates || []) {
+        if (cr.broken || !overlaps(player, cr)) continue;
+        if (oldX + player.w <= cr.x + 0.01) player.x = cr.x - player.w;
+        else if (oldX >= cr.x + cr.w - 0.01) player.x = cr.x + cr.w;
+        else if (player.vx > 0) player.x = cr.x - player.w;
+        else if (player.vx < 0) player.x = cr.x + cr.w;
+    }
+
+    for (const cb of levelData.colorBarriers || []) {
+        if (cb.open || !overlaps(player, cb)) continue;
+        player.x = player.x + player.w / 2 < cb.x + cb.w / 2 ? cb.x - player.w : cb.x + cb.w;
+    }
+
+    const gate = levelData.gate;
+    if (!levelData.keys.every(k => k.taken) && overlaps(player, gate)) {
+        player.x = player.x + player.w / 2 < gate.x + gate.w / 2 ? gate.x - player.w : gate.x + gate.w;
+    }
+    player.x = clamp(player.x, 0, levelData.width - player.w);
+}
+
+function resolveVertical(oldBottom) {
+    const solids = levelData.platforms.filter(p => p.type !== 'ghost');
+    for (const br of levelData.timedBridges || []) {
+        if (br.active) solids.push({ ...br, type: 'timedBridge' });
+    }
+    for (const b of solids) {
+        if (!overlaps(player, b)) continue;
+        const margin = Math.max(6, Math.abs(b.dy || 0) + 2);
+        if (player.vy >= 0 && (oldBottom <= b.y + margin || player.y + player.h - b.y <= 18)) {
+            player.y = b.y - player.h;
+            player.vy = 0;
+            player.grounded = true;
+            player.platform = b;
+            player.onIce = b.type === 'ice';
+        } else if (player.vy < 0 && oldBottom - player.h >= b.y + b.h - 1) {
+            player.y = b.y + b.h;
+            player.vy = 0;
+        }
+    }
+}
+
+// Hard keeps its own score so its fish never inflate the normal wallet.
+function collectFishReward() {
+    if (gameMode === 'hard') {
+        hardSave.points = Math.max(0, Number(hardSave.points) || 0) + 1;
+        return true;
+    }
+    fishCount++;
+    saveWardrobe();
+    return false;
+}
+
 function tick() {
     advanceParticles();
-    const wasGrounded=player.grounded;
+    const wasGrounded = player.grounded;
     const p = getCurrentProfile(), stats = p.stats;
     p.levelTime = levelTime += step;
     p.runTime += step;
     stats.timePlayed += step;
-    if(player.grounded)edgeGrace=.08;
-    else edgeGrace=Math.max(0,edgeGrace-step);
-    if ((jumpQueued || jumpBuffer>0) && (player.grounded || jumpBuffer>0 && edgeGrace>0)) {
-        jumpBuffer=edgeGrace=0;
-        burst(player.x+17,player.y+33,"#ffdec1",6);cue('jump');
-        player.vy = -665;
+    if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - step);
+
+    updateMovingPlatforms();
+    if (player.grounded && player.platform?.type === 'moving') {
+        player.x += player.platform.dx || 0;
+        player.y += player.platform.dy || 0;
+    }
+    updatePushables();
+    updateEnemies();
+
+    const right = held.has('ArrowRight') || held.has('KeyD');
+    const left = held.has('ArrowLeft') || held.has('KeyA');
+    const onIce = player.grounded && player.platform?.type === 'ice';
+    player.onIce = onIce;
+
+    if (player.grounded) edgeGrace = 0.08;
+    else edgeGrace = Math.max(0, edgeGrace - step);
+    if ((jumpQueued || jumpBuffer > 0) && (player.grounded || (jumpBuffer > 0 && edgeGrace > 0))) {
+        jumpBuffer = edgeGrace = 0;
+        burst(player.x + 17, player.y + 33, '#ffdec1', 6);
+        cue('jump');
+        player.vy = PHYS.jump;
+        player.grounded = false;
+        player.platform = null;
         if (++stats.totalJumps >= 100) unlockAchievement('jumper');
     }
     jumpQueued = false;
-    jumpBuffer=Math.max(0,jumpBuffer-step);
-    const right = held.has('ArrowRight') || held.has('KeyD');
-    const left = held.has('ArrowLeft') || held.has('KeyA');
-    player.x = clamp(player.x+(right-left)*355*step,0,levelData.width-player.w);
-    const oldBottom = player.y+player.h;
-    player.vy += 1560*step;
-    player.y += player.vy*step;
-    player.grounded = false;
-    for (const b of levelData.platforms) {
-        if (player.vy >= 0 && oldBottom <= b.y+0.01 && player.y+player.h >= b.y &&
-            player.x+player.w > b.x && player.x < b.x+b.w) {
-            player.y = b.y-player.h;
-            player.vy = 0;
-            player.grounded = true;
+    jumpBuffer = Math.max(0, jumpBuffer - step);
+
+    if (onIce) {
+        if (left) player.vx = Math.max(player.vx - PHYS.iceAccel * step, -PHYS.iceMax);
+        else if (right) player.vx = Math.min(player.vx + PHYS.iceAccel * step, PHYS.iceMax);
+        else player.vx *= PHYS.iceFriction;
+    } else {
+        if (left) player.vx = -PHYS.speed;
+        else if (right) player.vx = PHYS.speed;
+        else player.vx *= PHYS.friction;
+    }
+
+    const oldX = player.x;
+    player.x += player.vx * step;
+    resolveHorizontal(oldX);
+
+    for (const w of levelData.windZones || []) {
+        if (overlaps(player, w)) {
+            player.vy = Math.max(player.vy - PHYS.windAccel * step, -PHYS.windMax);
         }
     }
-    if(!wasGrounded && player.grounded){cue('land');burst(player.x+17,player.y+34,"#edc7af",5);}
-    if (player.y > levelData.bottom) return die(true);
-    for (const h of levelData.hazards) {
-        if (h.dead) continue;
-        if (h.type !== 'spike') h.x = h.origin+Math.sin(levelTime*2)*34;
-        if (!overlaps(player,h)) continue;
-        if (h.type === 'cat' && player.vy > 0 && oldBottom <= h.y+3) {
-            h.dead = true;
-            player.vy = -420;
-            unlockAchievement('cat_fighter');
-        } else return die(false);
+
+    const oldBottom = player.y + player.h;
+    player.vy = Math.min(player.vy + PHYS.gravity * step, PHYS.maxFall);
+    player.y += player.vy * step;
+    player.grounded = false;
+    player.platform = null;
+    resolveVertical(oldBottom);
+
+    if (!wasGrounded && player.grounded) {
+        cue('land');
+        burst(player.x + 17, player.y + 34, '#edc7af', 5);
     }
+    if (player.y > levelData.bottom) return die(true);
+
+    for (const sp of levelData.springs || []) {
+        if (sp.bounceAnim > 0) sp.bounceAnim = Math.max(0, sp.bounceAnim - step);
+        if (player.x < sp.x + sp.w && player.x + player.w > sp.x &&
+            player.y + player.h >= sp.y && player.y + player.h <= sp.y + sp.h + 10 && player.vy >= 0) {
+            player.vy = PHYS.spring;
+            player.grounded = false;
+            player.platform = null;
+            sp.bounceAnim = 0.25;
+            cue('jump');
+        }
+    }
+
+    for (const pt of levelData.portals || []) {
+        if (pt.cooldown > 0) pt.cooldown = Math.max(0, pt.cooldown - step);
+        if (pt.cooldown <= 0 &&
+            player.x < pt.inX + pt.w && player.x + player.w > pt.inX &&
+            player.y < pt.inY + pt.h && player.y + player.h > pt.inY) {
+            player.x = pt.outX;
+            player.y = pt.outY - 10;
+            player.vx = 0;
+            player.vy = -360;
+            pt.cooldown = 1;
+            cue('save');
+            showToast('🧶', 'Телепорт!', 'Клубочек перенёс тебя наверх!');
+        }
+    }
+
+    for (const cb of levelData.colorBarriers || []) {
+        cb.open = levelData.keys.some(k => k.color === cb.color && k.taken);
+    }
+
+    let activeTimer = 0;
+    for (const tb of levelData.timedButtons || []) {
+        const playerOn = player.x < tb.x + tb.w && player.x + player.w > tb.x &&
+            player.y + player.h >= tb.y - 2 && player.y <= tb.y + tb.h;
+        const boxOn = levelData.platforms.some(box =>
+            box.type === 'pushable' &&
+            box.x < tb.x + tb.w && box.x + box.w > tb.x &&
+            box.y + box.h >= tb.y - 2 && box.y <= tb.y + tb.h);
+        if (playerOn || boxOn) tb.timer = 5;
+        if (tb.timer > 0) {
+            tb.timer = Math.max(0, tb.timer - step);
+            activeTimer = Math.max(activeTimer, tb.timer);
+        }
+    }
+    for (const br of levelData.timedBridges || []) br.active = activeTimer > 0;
+
+    for (const cr of levelData.crates || []) {
+        if (cr.broken || !overlaps(player, cr)) continue;
+        if (player.vy > 0 && oldBottom <= cr.y + 12) {
+            cr.broken = true;
+            player.vy = -600;
+            player.grounded = false;
+            if (cr.loot === 'fish') {
+                if (collectFishReward()) { saveProfiles(); syncHUD(); }
+                showToast('🐟', 'Золотая рыбка!', 'Найдена внутри ящика!');
+            } else {
+                player.hasShield = true;
+                syncShieldUI();
+                showToast('🥛', 'Мисочка молока!', 'Теперь у тебя есть щит на 1 удар!');
+            }
+            cue('save');
+        } else {
+            player.x = player.x < cr.x ? cr.x - player.w : cr.x + cr.w;
+        }
+    }
+
+    for (const kit of levelData.kittens || []) {
+        if (!kit.rescued) {
+            const dist = Math.hypot(
+                (player.x + player.w / 2) - (kit.x + kit.w / 2),
+                (player.y + player.h / 2) - (kit.y + kit.h / 2)
+            );
+            if (dist < 55 && interactQueued) {
+                kit.rescued = true;
+                cue('save');
+                showToast('🐱', 'Котёнок спасён!', 'Теперь малыш бежит за тобой!');
+            }
+        } else {
+            const targetX = player.x - (player.vx >= 0 ? 28 : -32);
+            kit.x += (targetX - kit.x) * step * 12;
+            kit.y += ((player.y + 8) - kit.y) * step * 15;
+        }
+    }
+    interactQueued = false;
+
+    for (const m of levelData.milks || []) {
+        if (m.taken || !overlaps(player, m)) continue;
+        m.taken = true;
+        player.hasShield = true;
+        syncShieldUI();
+        showToast('🥛', 'Щит-молочко!', 'Защитит тебя от шипов или злого кота!');
+    }
+
+    for (const f of levelData.fishes || []) {
+        const near = equippedPet === 'hamster' &&
+            Math.hypot((player.x + 17) - (f.x + 14), (player.y + 17) - (f.y + 14)) < 95;
+        if (f.taken || !(near || overlaps(player, f))) continue;
+        burst(f.x + 12, f.y + 12, '#ffdf82', 9);
+        cue('fish');
+        f.taken = true;
+        (p.takenFish ||= []).push(f.id);
+        collectFishReward();
+        saveProfiles();
+        syncHUD();
+    }
+
+    for (const note of levelData.notes || []) {
+        if (note.taken) continue;
+        const dist = Math.hypot(
+            (player.x + player.w / 2) - (note.x + note.w / 2),
+            (player.y + player.h / 2) - (note.y + note.h / 2)
+        );
+        if (dist < 45) {
+            note.taken = true;
+            cue('key');
+            showToast('💌', 'Записка для Оли!', note.text);
+        }
+    }
+
     for (const k of levelData.keys) {
-        const fetched=equippedPet==='fox' && Math.hypot(player.x+17-k.x-12,player.y+17-k.y-14)<=64;
-        if (k.taken || !(overlaps(player,k)||fetched)) continue;
-        burst(k.x+12,k.y+12,keyColors[k.color],16);cue('key');
+        const fetched = equippedPet === 'fox' &&
+            Math.hypot((player.x + 17) - (k.x + 15), (player.y + 17) - (k.y + 15)) <= 64;
+        if (k.taken || !(overlaps(player, k) || fetched)) continue;
+        burst(k.x + 12, k.y + 12, KEY_COLORS[k.color], 16);
+        cue('key');
         k.taken = true;
-        if(levelData.keys.every(key=>key.taken)){cue('gate');speakLine('gate');}
+        if (levelData.keys.every(key => key.taken)) {
+            cue('gate');
+            speakLine('gate');
+        }
         (p.takenKeys ||= []).push(k.color);
         if (++stats.keysCollected >= 15) unlockAchievement('collector');
         saveProfiles();
         syncHUD();
     }
-    for (const f of levelData.fishes) {
-        const near = equippedPet === 'hamster' && Math.hypot(player.x-f.x,player.y-f.y)<95;
-        if (f.taken || !(near || overlaps(player,f))) continue;
-        burst(f.x+12,f.y+12,"#ffdf82",9);cue('fish');
-        f.taken = true;
-        (p.takenFish ||= []).push(f.id);
-        fishCount++;
-        saveWardrobe();
-        saveProfiles();
-        syncHUD();
+
+    for (const e of levelData.enemies || []) {
+        if (!e.alive || !overlaps(player, e)) continue;
+        if (player.vy > 0 && oldBottom <= e.y + 8) {
+            e.alive = false;
+            player.vy = -600;
+            unlockAchievement('cat_fighter');
+            cue('jump');
+        } else if (!tryConsumeShield()) {
+            return die(false);
+        }
     }
-    if (overlaps(player,levelData.gate) && levelData.keys.every(k=>k.taken)) finishLevel();
-    if(equippedPet!=='none'){
-        if(right!==left)petState.left=left;
-        const targetX=clamp(player.x+17+(petState.left?32:-32),12,levelData.width-12);
-        const targetY=player.y+(flyingPet(equippedPet)?0:25);
-        petState.x+=(targetX-petState.x)*step*8;
-        petState.y+=(targetY-petState.y)*step*10;
+
+    for (const s of levelData.spikes || []) {
+        if (!overlaps(player, s)) continue;
+        if (!tryConsumeShield()) return die(false);
+    }
+
+    let anyButtonPressed = false;
+    for (const btn of levelData.buttons || []) {
+        btn.pressed =
+            (player.x < btn.x + btn.w && player.x + player.w > btn.x &&
+                player.y + player.h >= btn.y - 2 && player.y <= btn.y + btn.h) ||
+            levelData.platforms.some(box =>
+                box.type === 'pushable' &&
+                box.x < btn.x + btn.w && box.x + box.w > btn.x &&
+                box.y + box.h >= btn.y - 2 && box.y <= btn.y + btn.h);
+        if (btn.pressed) anyButtonPressed = true;
+    }
+    for (const l of levelData.lasers || []) {
+        l.active = !anyButtonPressed;
+        if (l.active && overlaps(player, l)) {
+            if (!tryConsumeShield()) return die(false);
+        }
+    }
+
+    const gateOpen = levelData.keys.every(k => k.taken);
+    if (overlaps(player, levelData.gate)) {
+        if (gateOpen) {
+            finishLevel();
+            return;
+        }
+    }
+
+    if (equippedPet !== 'none') {
+        if (right !== left) petState.left = left;
+        const targetX = clamp(player.x + 17 + (petState.left ? 32 : -32), 12, levelData.width - 12);
+        const targetY = player.y + (flyingPet(equippedPet) ? 0 : 25);
+        petState.x += (targetX - petState.x) * step * 8;
+        petState.y += (targetY - petState.y) * step * 10;
     }
     updateCamera();
 }
@@ -1234,24 +2185,188 @@ function glyph(symbol,x,y,size) {
     ctx.textBaseline = 'middle';
     ctx.fillText(symbol,x,y);
 }
-let facingLeft = false;
 function render() {
     const theme = gameMode === 'challenge' ? 1 : gameMode === 'adventure' ? 2 : Math.floor((currentLevelNum-1)/5)%3;
-    const t=settings.motion?levelTime:0;
+    const t = settings.motion ? levelTime : 0;
+    const viewW = canvas.width / Number(settings.zoom);
+    const viewH = canvas.height / Number(settings.zoom);
+    const inView = (x, y, w, h) => x + w >= cameraX - 40 && x <= cameraX + viewW + 40 &&
+        y + h >= cameraY - 40 && y <= cameraY + viewH + 40;
+
     ctx.save();ctx.scale(canvas.width/BASE_WIDTH,canvas.height/BASE_HEIGHT);
     Rooftops.city(ctx,theme,cameraX,cameraY);ctx.restore();
     if(settings.motion)atmosphere(ctx,t,canvas.width);
-    ctx.save();ctx.imageSmoothingEnabled=false;ctx.scale(Number(settings.zoom),Number(settings.zoom)); ctx.translate(-Math.round(cameraX),-Math.round(cameraY));
+    ctx.save();ctx.imageSmoothingEnabled=false;ctx.scale(Number(settings.zoom),Number(settings.zoom));
+    ctx.translate(-Math.round(cameraX),-Math.round(cameraY));
     const box = (x,y,w,h,color)=>Rooftops.box(ctx,x,y,w,h,color);
+    const drawCrate = (x,y,w,h) => {
+        box(x,y,w,h,'#6a4a52');box(x+3,y+3,w-6,h-6,'#b78372');
+        box(x+3,y+3,w-6,3,'#dfa98d');box(x+3,y+h-7,w-6,3,'#8a5d68');
+        box(x+w/2-2,y+3,4,h-6,'#8a5d68');
+    };
+
+    // Roofs and platforms.
     for (const b of levelData.platforms) {
-        if(b.x+b.w<cameraX || b.x>cameraX+canvas.width/Number(settings.zoom) ||
-            b.y+35<cameraY || b.y>cameraY+canvas.height/Number(settings.zoom))continue;
+        if (!inView(b.x, b.y, b.w, b.h + 30)) continue;
+        if (b.type === 'pushable') { drawCrate(b.x, b.y, b.w, b.h); continue; }
+        if (b.type === 'ghost') {
+            ctx.globalAlpha = 0.32;
+            Rooftops.roof(ctx,b.x,b.y,b.w,b.h);
+            ctx.globalAlpha = 1;
+            continue;
+        }
+        if (b.type === 'ice') {
+            box(b.x,b.y,b.w,b.h,'#45566d');box(b.x+3,b.y+3,b.w-6,b.h-6,'#8cc6cf');
+            box(b.x,b.y,b.w,4,'#dcf5f4');box(b.x+3,b.y+6,b.w-6,2,'#b4e4e5');
+            for(let i=8;i<b.w-8;i+=22)box(b.x+i,b.y+9,10,2,'#6ba6b5');
+            continue;
+        }
         Rooftops.roof(ctx,b.x,b.y,b.w,b.h);
+        if (b.type === 'moving') box(b.x,b.y-2,b.w,2,'#ffe3ac');
         // Small supports give floating roof sections a distinct silhouette.
-        for (const dx of [12,b.w-21]) {
-            box(b.x+dx,b.y+b.h,9,5,'#604455');box(b.x+dx+2,b.y+b.h+5,5,4,'#49394e');
+        if (b.type === 'solid' || b.type === 'ice') {
+            for (const dx of [12,b.w-21]) {
+                box(b.x+dx,b.y+b.h,9,5,'#604455');box(b.x+dx+2,b.y+b.h+5,5,4,'#49394e');
+            }
         }
     }
+
+    // Timed bridges blink into existence only while their button is held.
+    for (const br of levelData.timedBridges || []) {
+        if (!br.active || !inView(br.x, br.y, br.w, br.h)) continue;
+        ctx.globalAlpha = 0.55 + 0.2 * Math.sin(t * 6);
+        box(br.x, br.y, br.w, br.h, '#77d4ba');
+        ctx.globalAlpha = 1;
+        box(br.x, br.y, br.w, 2, '#e3ffda');
+        box(br.x + 4, br.y + br.h - 3, br.w - 8, 1, '#4d9e8a');
+    }
+
+    for (const s of levelData.spikes || []) {
+        if (!inView(s.x, s.y, s.w, s.h)) continue;
+        for (let j = 0; j < Math.max(1, Math.round(s.w / 16)); j++) {
+            const x = s.x + j * (s.w / Math.max(1, Math.round(s.w / 16)));
+            const w = s.w / Math.max(1, Math.round(s.w / 16));
+            ctx.fillStyle = '#3b3048';
+            ctx.beginPath(); ctx.moveTo(x, s.y + s.h); ctx.lineTo(x + w / 2, s.y);
+            ctx.lineTo(x + w, s.y + s.h); ctx.fill();
+            box(x + w / 2 - 1, s.y + 5, 2, 6, '#ffb792');
+        }
+    }
+
+    for (const sp of levelData.springs || []) {
+        if (!inView(sp.x, sp.y, sp.w, sp.h)) continue;
+        const off = sp.bounceAnim > 0 ? -5 : 0;
+        box(sp.x, sp.y + 8 + off, sp.w, sp.h - 8, '#5e536b');
+        box(sp.x + 3, sp.y + 4 + off, sp.w - 6, 6, '#ffad90');
+        box(sp.x + 6, sp.y + 1 + off, sp.w - 12, 4, '#ffe2a6');
+    }
+
+    for (const w of levelData.windZones || []) {
+        if (!inView(w.x, w.y, w.w, w.h)) continue;
+        ctx.globalAlpha = 0.16;
+        box(w.x, w.y, w.w, w.h, '#cfe8ee');
+        ctx.globalAlpha = 1;
+        for (const pt of w.particles) {
+            const y = w.y + ((pt.y - w.y - t * pt.speed * 60) % w.h + w.h) % w.h;
+            box(pt.x, y, 3, 14, '#fff0d8');
+        }
+    }
+
+    for (const cb of levelData.colorBarriers || []) {
+        if (cb.open || !inView(cb.x, cb.y, cb.w, cb.h)) continue;
+        ctx.globalAlpha = 0.72;
+        box(cb.x, cb.y, cb.w, cb.h, KEY_COLORS[cb.color] || KEY_COLORS.red);
+        ctx.globalAlpha = 1;
+        box(cb.x + 4, cb.y + 4, 3, cb.h - 8, '#fff0d8');
+        box(cb.x + cb.w - 7, cb.y + 4, 3, cb.h - 8, '#fff0d8');
+    }
+
+    for (const pt of levelData.portals || []) {
+        if (!inView(pt.inX, pt.inY, pt.w, pt.h) && !inView(pt.outX, pt.outY, pt.w, pt.h)) continue;
+        glyph('🧶', pt.inX + 18, pt.inY + 18, 26);
+        ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 3);
+        Rooftops.sparkle(ctx, pt.outX + 18, pt.outY + 18, 8, '#ffe2a6');
+        ctx.globalAlpha = 1;
+    }
+
+    for (const cr of levelData.crates || []) {
+        if (cr.broken || !inView(cr.x, cr.y, cr.w, cr.h)) continue;
+        drawCrate(cr.x, cr.y, cr.w, cr.h);
+    }
+
+    for (const btn of levelData.buttons || []) {
+        if (!inView(btn.x, btn.y, btn.w, btn.h)) continue;
+        box(btn.x, btn.y, btn.w, btn.h, btn.pressed ? '#77d4ba' : '#7c6478');
+        box(btn.x + 3, btn.y + 2, btn.w - 6, 3, btn.pressed ? '#e3ffda' : '#b99dad');
+    }
+
+    for (const tb of levelData.timedButtons || []) {
+        if (!inView(tb.x, tb.y, tb.w, tb.h)) continue;
+        box(tb.x, tb.y, tb.w, tb.h, tb.timer > 0 ? '#ffd98e' : '#8b7489');
+        box(tb.x + 3, tb.y + 2, tb.w - 6, 3, tb.timer > 0 ? '#fff6cd' : '#b99dad');
+        if (tb.timer > 0) {
+            const left = Math.max(0, tb.timer / 5);
+            box(tb.x, tb.y - 7, tb.w * left, 3, '#ffe2a6');
+        }
+    }
+
+    for (const l of levelData.lasers || []) {
+        if (!inView(l.x, l.y, l.w, l.h)) continue;
+        ctx.globalAlpha = l.active ? 0.82 : 0.22;
+        box(l.x, l.y, l.w, l.h, l.active ? '#ff6f7d' : '#6d5a75');
+        ctx.globalAlpha = 1;
+        if (l.active) {
+            for (let ly = l.y + 6; ly < l.y + l.h; ly += 14) {
+                box(l.x + 2, ly, l.w - 4, 5, '#ffe2c4');
+            }
+        }
+        box(l.x - 3, l.y - 6, l.w + 6, 8, '#4b3e58');
+        box(l.x - 3, l.y + l.h - 2, l.w + 6, 8, '#4b3e58');
+        box(l.x + 2, l.y - 4, l.w - 4, 2, '#ffb792');
+    }
+
+    for (const kit of levelData.kittens || []) {
+        if (!inView(kit.x, kit.y, kit.w, kit.h)) continue;
+        Rooftops.drawCat(ctx, kit.x - 2, kit.y - 4, 26, 25, false, 'snow');
+        if (!kit.rescued) {
+            box(kit.x + 5, kit.y - 24, 17, 14, '#2c263a');
+            ctx.fillStyle = '#fff0d8'; ctx.textAlign = 'center';
+            ctx.font = 'bold 11px Nunito, sans-serif';
+            ctx.fillText(touchEnabled() ? '🐾' : 'E', kit.x + 13, kit.y - 13);
+        }
+    }
+
+    for (const m of levelData.milks || []) {
+        if (m.taken || !inView(m.x, m.y, m.w, m.h)) continue;
+        box(m.x + 1, m.y + 12, 26, 12, '#d9b8a9');
+        box(m.x + 4, m.y + 9, 20, 9, '#fff6e4');
+        box(m.x + 8, m.y + 9, 12, 2, '#ffffff');
+    }
+
+    for (const f of levelData.fishes || []) {
+        if (!f.taken) Rooftops.fish(ctx, f.x + 12, f.y + 14 + 2 * Math.sin(t * 3 + f.id));
+    }
+
+    for (const note of levelData.notes || []) {
+        if (note.taken || !inView(note.x, note.y, note.w, note.h)) continue;
+        const ny = note.y + Math.sin(t * 3) * 3;
+        box(note.x + 3, ny + 8, 24, 16, '#ffe2b0');
+        box(note.x + 3, ny + 8, 24, 2, '#ffcf8f');
+        box(note.x + 7, ny + 12, 16, 2, '#c98f74');
+        box(note.x + 7, ny + 16, 12, 2, '#c98f74');
+    }
+
+    for (const k of levelData.keys) {
+        if (k.taken) continue;
+        const x = k.x + 12, y = k.y + 12 + Math.sin(t * 3 + (k.color.length || 0)) * 2;
+        Rooftops.object(ctx, 'key', x, y, 1.7, false, 0, KEY_COLORS[k.color]);
+        Rooftops.sparkle(ctx, x + 13, y - 8, 2, '#fff2c9');
+    }
+
+    for (const e of levelData.enemies || []) {
+        if (e.alive) Rooftops.drawCat(ctx, e.x - 2, e.y - 6, 32, 30, e.vx > 0, 'ember');
+    }
+
     const gate = levelData.gate, open = levelData.keys.every(k=>k.taken);
     const gx=gate.x,gy=gate.y;
     box(gx,gy+12,48,56,'#352e48');box(gx+6,gy+4,36,63,'#352e48');
@@ -1269,47 +2384,27 @@ function render() {
     } else {
         box(gx+20,gy+33,9,10,'#ffe6a5');box(gx+23,gy+41,3,6,'#ffe6a5');
     }
-    for (const k of levelData.keys) {
-        if (k.taken) continue;
-        const x = k.x+12, y = k.y+12+Math.sin(t*3+k.color)*2;
-        Rooftops.object(ctx,'key',x,y,1.7,false,0,keyColors[k.color]);
-        Rooftops.sparkle(ctx,x+13,y-8,2,'#fff2c9');
-    }
-    for (const f of levelData.fishes) if (!f.taken) Rooftops.fish(ctx,f.x+12,f.y+14+2*Math.sin(t*3+f.id));
-    for (const h of levelData.hazards) {
-        if (h.dead) continue;
-        if (h.type === 'ghost') {
-            box(h.x+2,h.y+5,22,15,'#65547b');box(h.x+5,h.y+2,16,18,'#dacaf2');
-            box(h.x+3,h.y+8,20,10,'#dacaf2');box(h.x+6,h.y+18,4,4,'#dacaf2');
-            box(h.x+16,h.y+18,4,4,'#dacaf2');box(h.x+7,h.y+9,3,4,'#483a64');box(h.x+15,h.y+9,3,4,'#483a64');
-        } else if(h.type==='cat') Rooftops.drawCat(ctx,h.x-2,h.y-6,30,28,Math.cos(levelTime*2)<0,'ember');
-        else {
-            for (let j=0;j<2;j++) {
-                ctx.fillStyle='#42354d';
-                const x=h.x+j*13;
-                ctx.beginPath(); ctx.moveTo(x,h.y+h.h); ctx.lineTo(x+7,h.y);
-                ctx.lineTo(x+14,h.y+h.h); ctx.fill();
-                box(x+6,h.y+7,2,9,'#ffb792');
-            }
-        }
-    }
+
     for(const p of particles){
         ctx.globalAlpha=Math.min(1,p.life*4);Rooftops.sparkle(ctx,p.x,p.y,p.life>.24?2:1,p.color);
     }
     ctx.globalAlpha=1;
+
     const x=player.x+17,y=player.y+17;
     const movingLeft=held.has('ArrowLeft')||held.has('KeyA');
     const movingRight=held.has('ArrowRight')||held.has('KeyD');
-    if (movingLeft !== movingRight) facingLeft=movingLeft;
+    // The source sprite has its tail on the right. Mirror while moving right
+    // so the tail trails and the cat travels head-first in both directions.
+    if (movingLeft !== movingRight) spriteFlip = movingRight;
     const stride=player.grounded && (movingLeft||movingRight)?Math.abs(Math.sin(t*16))*2:0;
     if (player.grounded) box(x-13,player.y+32,26,2,'#795969');
     const stretch=settings.motion && !player.grounded?Math.min(4,Math.abs(player.vy)/130):0;
-    Rooftops.drawCat(ctx,player.x-4+stretch/2,player.y-3-stride-stretch,40-stretch,37+stride+stretch,facingLeft,collection.active,settings.motion && t%4.8>4.55);
+    Rooftops.drawCat(ctx,player.x-4+stretch/2,player.y-3-stride-stretch,40-stretch,37+stride+stretch,spriteFlip,collection.active,settings.motion && t%4.8>4.55);
     for(const item of wardrobeItems){
         if(item.id==='none'||equippedItems[item.slot]!==item.id)continue;
         const height={head:-16,neck:5,face:-6}[item.slot];
-        const side=(item.id==='flower'||item.id==='bow')?(facingLeft?8:-8):0;
-        Rooftops.object(ctx,item.id,x+side,y+height-stride,1.5,facingLeft);
+        const side=(item.id==='flower'||item.id==='bow')?(spriteFlip?8:-8):0;
+        Rooftops.object(ctx,item.id,x+side,y+height-stride,1.5,spriteFlip);
     }
     if(equippedPet!=='none'){
         const rate={puppy:9,hamster:13,parrot:7,turtle:4,bunnyPet:5,fox:8,owl:4,firefly:12}[equippedPet];
@@ -1334,16 +2429,20 @@ function render() {
     ctx.restore();
     if (currentLevelNum===1 && levelTime<7) {
         const center=canvas.width/2, mobile=touchEnabled(), top=canvas.width<650?75:12;
-        ctx.fillStyle='#2c263aeb';ctx.fillRect(center-173,top,346,mobile?34:59);
+        ctx.fillStyle='#2c263aeb';ctx.fillRect(center-186,top,372,mobile?34:59);
         ctx.fillStyle='#fff0d8';ctx.textAlign='center';ctx.font='bold 18px Nunito, sans-serif';
-        ctx.fillText('Собери три ключа и дойди до ворот',center,top+23);
-        if(!mobile)ctx.fillText('← → или A/D  ·  Пробел — прыжок',center,top+47);
+        const hint = levelData.keys.length === 3 ? 'Собери три ключа и дойди до ворот' : 'Найди ключ и доберись до ворот';
+        ctx.fillText(hint,center,top+23);
+        if(!mobile)ctx.fillText('← → или A/D  ·  Пробел — прыжок' + (gameMode==='adventure' ? '  ·  E — помочь' : ''),center,top+47);
     }
-    document.getElementById('timer-ui').textContent=formatTime(levelTime);
+    const timerValue = gameMode === 'timeattack' || gameMode === 'challenge'
+        ? levelTime : getCurrentProfile().runTime;
+    document.getElementById('timer-ui').textContent=formatTime(timerValue);
 }
 
 function press(code) {
     if (['Space','ArrowUp','KeyW'].includes(code) && !held.has(code)) jumpQueued=true;
+    if (code==='KeyE' && !held.has(code)) interactQueued=true;
     held.add(code);
 }
 window.addEventListener('keydown',e=>{
@@ -1353,7 +2452,7 @@ window.addEventListener('keydown',e=>{
         else if (gameState==='PAUSED') resumeGame();
         return;
     }
-    if (gameState==='PLAYING' && ['ArrowRight','ArrowLeft','KeyA','KeyD','Space','ArrowUp','KeyW'].includes(e.code)) {
+    if (gameState==='PLAYING' && ['ArrowRight','ArrowLeft','KeyA','KeyD','Space','ArrowUp','KeyW','KeyE'].includes(e.code)) {
         e.preventDefault();
         if (!e.repeat) press(e.code);
     }
@@ -1363,7 +2462,7 @@ const padPointers=new Map();
 function clearPad(){
     padPointers.clear();
     for(const button of document.querySelectorAll('[data-code]'))button.classList.remove('down');
-    held.clear();jumpQueued=false;jumpBuffer=edgeGrace=0;
+    held.clear();jumpQueued=false;interactQueued=false;jumpBuffer=edgeGrace=0;
 }
 for(const button of document.querySelectorAll('[data-code]')){
     const code=button.dataset.code;
