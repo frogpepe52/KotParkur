@@ -196,7 +196,7 @@ body:not(.quiet) #key-status .key-slot.active{animation:key-in .32s ease-out}
     </div>
 
     <div id="pause-screen" class="screen">
-        <h2>Пауза</h2><p>Найди ключ и доберись до ворот.</p><p class="keyboard-help">← → или A/D — движение · Пробел или ↑ — прыжок · E — помочь котёнку</p><p class="touch-help">Веди пальцем между стрелками. Для прыжка нажми кнопку второй рукой.</p>
+        <h2>Пауза</h2><p>Найди ключ и доберись до ворот.</p><p class="keyboard-help">← → или A/D — движение · Shift — медленная ходьба · Пробел, ↑ или W — прыжок · E — помочь котёнку</p><p class="touch-help">Веди пальцем между стрелками. Для прыжка нажми кнопку второй рукой.</p>
         <button class="btn" onclick="resumeGame()">Продолжить</button>
         <button class="btn" onclick="showSettings()">Настройки</button>
         <button class="btn" onclick="exitToMenu()">Выйти в меню</button>
@@ -1123,7 +1123,9 @@ const PHYS = {
     iceFriction: Math.pow(0.96, 60 * step),
     friction: Math.pow(0.8, 60 * step),
     windAccel: 3780, windMax: 330, spring: -1110,
-    enemySpeed: 120
+    enemySpeed: 120,
+    // Shift-walk: ~2.75x slower than a normal run, scaled by the same fixed step.
+    sneak: 2.75
 };
 // Little notes hidden on adventure levels. They are flavour, not required for the gate.
 const loveNotesForOlya = [
@@ -1138,6 +1140,34 @@ const loveNotesForOlya = [
 ];
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const overlaps = (a, b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+
+// Keys and fish must never sit inside spikes. If a pickup overlaps one, slide it
+// along its own roof to the nearest free spot; if the roof has no room, lift it.
+function resolvePickupSpikes(level) {
+    const blocked = (item, x, y) => level.spikes.some(sp =>
+        x < sp.x + sp.w && x + item.w > sp.x && y < sp.y + sp.h && y + item.h > sp.y);
+    for (const item of level.keys.concat(level.fishes)) {
+        if (!blocked(item, item.x, item.y)) continue;
+        // Pickups sit 10px above their roof, so look up the roof underneath.
+        const host = level.platforms.find(p => p.type !== 'ghost' &&
+            item.x + item.w / 2 >= p.x && item.x + item.w / 2 <= p.x + p.w &&
+            Math.abs(p.y - (item.y + item.h + 10)) < 2);
+        let minX = host ? host.x + 4 : -Infinity;
+        let maxX = host ? host.x + host.w - item.w - 4 : Infinity;
+        if (minX > maxX) { minX = -Infinity; maxX = Infinity; }
+        let placed = false;
+        for (let d = 16; d <= 240 && !placed; d += 16) {
+            for (const candidate of [item.x + d, item.x - d]) {
+                const x = clamp(candidate, minX, maxX);
+                if (blocked(item, x, item.y)) continue;
+                item.x = x;
+                placed = true;
+                break;
+            }
+        }
+        if (!placed) item.y -= item.h + 16;
+    }
+}
 
 // Deterministic per-level RNG: the layout is stable across reloads so keys,
 // fish and saves keep their meaning, while still varying between levels.
@@ -1156,6 +1186,12 @@ function levelRng(n, mode) {
 }
 
 function generateLevel(n, mode, seedN = n) {
+    const level = buildLevel(n, mode, seedN);
+    resolvePickupSpikes(level);
+    return level;
+}
+
+function buildLevel(n, mode, seedN = n) {
     // Hard mode keeps the level-100 difficulty/logic but uses the current
     // Hard level as its RNG seed, so every Hard level is a different layout.
     const rand = levelRng(seedN, mode);
@@ -1927,6 +1963,9 @@ function tick() {
 
     const right = held.has('ArrowRight') || held.has('KeyD');
     const left = held.has('ArrowLeft') || held.has('KeyA');
+    // Holding Shift sneaks: the same physics, just a slower target speed.
+    const sneak = held.has('ShiftLeft') || held.has('ShiftRight');
+    const walkSpeed = sneak ? PHYS.speed / PHYS.sneak : PHYS.speed;
     const onIce = player.grounded && player.platform?.type === 'ice';
     player.onIce = onIce;
 
@@ -1945,12 +1984,14 @@ function tick() {
     jumpBuffer = Math.max(0, jumpBuffer - step);
 
     if (onIce) {
-        if (left) player.vx = Math.max(player.vx - PHYS.iceAccel * step, -PHYS.iceMax);
-        else if (right) player.vx = Math.min(player.vx + PHYS.iceAccel * step, PHYS.iceMax);
+        const iceAccel = sneak ? PHYS.iceAccel / PHYS.sneak : PHYS.iceAccel;
+        const iceMax = sneak ? PHYS.iceMax / PHYS.sneak : PHYS.iceMax;
+        if (left) player.vx = Math.max(player.vx - iceAccel * step, -iceMax);
+        else if (right) player.vx = Math.min(player.vx + iceAccel * step, iceMax);
         else player.vx *= PHYS.iceFriction;
     } else {
-        if (left) player.vx = -PHYS.speed;
-        else if (right) player.vx = PHYS.speed;
+        if (left) player.vx = -walkSpeed;
+        else if (right) player.vx = walkSpeed;
         else player.vx *= PHYS.friction;
     }
 
@@ -2452,7 +2493,7 @@ window.addEventListener('keydown',e=>{
         else if (gameState==='PAUSED') resumeGame();
         return;
     }
-    if (gameState==='PLAYING' && ['ArrowRight','ArrowLeft','KeyA','KeyD','Space','ArrowUp','KeyW','KeyE'].includes(e.code)) {
+    if (gameState==='PLAYING' && ['ArrowRight','ArrowLeft','KeyA','KeyD','Space','ArrowUp','KeyW','KeyE','ShiftLeft','ShiftRight'].includes(e.code)) {
         e.preventDefault();
         if (!e.repeat) press(e.code);
     }
