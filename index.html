@@ -172,6 +172,7 @@ body:not(.quiet) #key-status .key-slot.active{animation:key-in .32s ease-out}
     <div id="pets-screen" class="screen" style="display:none;">
         <h2>Питомник 🐾</h2>
         <p style="color:var(--gold); font-size:22px; margin-top:0;">Золотых рыбок: <span id="pets-fish-count">0</span> 🐟</p>
+        <p style="color:#deccd5; font-size:15px; margin:0 0 6px; max-width:520px; text-align:center;">Можно взять нескольких питомцев сразу — каждый идёт рядом и помогает по-своему. Сейчас с тобой: <b id="pets-equipped-count">0</b></p>
         <div class="scroll-area" id="pets-list" style="width: 100%; max-width: 600px; max-height: 55vh;"></div>
         <button class="btn" style="margin-top: 20px;" onclick="backToMain()">Назад</button>
     </div>
@@ -530,9 +531,10 @@ const Rooftops = (() => {
         box(c,95,244,10,24,'#745064');box(c,93,242,14,4,'#b58080');
         const breath=settings.motion?Math.round(Math.sin(t*2)*1.5):0;
         drawCat(c,255,141-breath,100,96+breath,false,collection.active,settings.motion && t%4.8>4.55);
-        if(equippedPet!=='none'){
-            const fly=flyingPet(equippedPet), hop=Math.floor(t*6)%2;
-            object(c,equippedPet,357,fly?188+Math.sin(t*4)*3:225-hop,2.3,true,hop);
+        const coverPet=equippedPets[0];
+        if(coverPet){
+            const fly=flyingPet(coverPet), hop=Math.floor(t*6)%2;
+            object(c,coverPet,357,fly?188+Math.sin(t*4)*3:225-hop,2.3,true,hop);
         }
         fish(c,202,182+Math.sin(t*2)*3);sparkle(c,191,176,2,'#fff1bb');sparkle(c,213,186,2,'#fff1bb');
         c.restore();
@@ -746,9 +748,7 @@ function showWardrobeMenu() {
 // ПИТОМЦЫ
 // ==========================================
 let ownedPets = JSON.parse(vault.getItem('catOwnedPets')) || [];
-let equippedPet = vault.getItem('catEquippedPet') || 'none';
 let petFallSaveUsed = false;
-const petState = { x: 40, y: 400 };
 
 const petItems = [
     { id: 'none',    icon: '🚫', name: 'Без питомца',     price: 0,  desc: 'Котик идёт сам', perk: 'none' },
@@ -762,36 +762,122 @@ const petItems = [
     {id:'firefly',icon:'✨',name:'Светлячок Люми',price:10,desc:'Летит над плечом и оставляет золотые искры.'}
 ];
 
+// С котиком может идти сразу несколько питомцев. Список хранится отдельно, а
+// старый одиночный ключ catEquippedPet остаётся в синхроне для совместимости.
+function loadEquippedPets() {
+    try {
+        const saved = JSON.parse(vault.getItem('catEquippedPets'));
+        if (Array.isArray(saved)) return saved.filter(id => petItems.some(p => p.id === id && id !== 'none'));
+    } catch (e) { /* старое сохранение без списка */ }
+    const legacy = vault.getItem('catEquippedPet');
+    return legacy && legacy !== 'none' ? [legacy] : [];
+}
+let equippedPets = loadEquippedPets();
+const petStates = []; // своё состояние у каждого питомца
+const PET_SPACING = 28;
+
 function savePets() {
     vault.setItem('catOwnedPets', JSON.stringify(ownedPets));
-    vault.setItem('catEquippedPet', equippedPet);
+    vault.setItem('catEquippedPets', JSON.stringify(equippedPets));
+    // Прежний одиночный ключ, чтобы не ломать старые сборки и сохранения.
+    vault.setItem('catEquippedPet', equippedPets[0] || 'none');
+}
+
+function syncPetStates() {
+    for (let i = petStates.length - 1; i >= 0; i--) {
+        if (!equippedPets.includes(petStates[i].id)) petStates.splice(i, 1);
+    }
+    for (const id of equippedPets) {
+        if (!petStates.some(s => s.id === id)) {
+            petStates.push({ id, x: player.x - 32, y: player.y + 22, left: false });
+        }
+    }
+    petStates.sort((a, b) => equippedPets.indexOf(a.id) - equippedPets.indexOf(b.id));
+}
+
+function resetPetStates() {
+    syncPetStates();
+    petStates.forEach((pet, i) => {
+        pet.x = player.x - 32 - i * PET_SPACING;
+        pet.y = player.y + 22;
+        pet.left = false;
+    });
+}
+
+// Питомцы не слипаются в одного зверя: пересекающиеся пары расталкиваются
+// на том же фиксированном шаге 1/120 с, что и остальная физика.
+function separatePetStates() {
+    // Несколько проходов, чтобы цепочка питомцев распутывалась за один тик.
+    for (let pass = 0; pass < 6; pass++) {
+        for (let i = 0; i < petStates.length; i++) {
+            for (let j = i + 1; j < petStates.length; j++) {
+                const a = petStates[i], b = petStates[j];
+                let dx = b.x - a.x, dy = b.y - a.y;
+                let dist = Math.hypot(dx, dy);
+                if (dist >= PET_SPACING) continue;
+                if (dist < 0.001) { dx = 1; dy = 0; dist = 1; }
+                const push = (PET_SPACING - dist) / 2;
+                a.x -= dx / dist * push; a.y -= dy / dist * push;
+                b.x += dx / dist * push; b.y += dy / dist * push;
+            }
+        }
+    }
+    for (const pet of petStates) {
+        pet.x = clamp(pet.x, 12, levelData.width - 12);
+        pet.y = clamp(pet.y, levelData.top + 8, levelData.bottom - 8);
+    }
+}
+
+function togglePet(id) {
+    equippedPets = equippedPets.includes(id)
+        ? equippedPets.filter(p => p !== id)
+        : equippedPets.concat(id);
+    savePets();
+    syncPetStates();
+    showPetsMenu();
 }
 
 function showPetsMenu() {
     document.getElementById('pets-fish-count').innerText = fishCount;
+    const counter = document.getElementById('pets-equipped-count');
+    if (counter) counter.innerText = equippedPets.length;
     const list = document.getElementById('pets-list');
     list.innerHTML = '';
 
     petItems.forEach(item => {
         const isOwned=item.price===0 || ownedPets.includes(item.id);
-        const isEquipped=item.id===equippedPet;
+        const isEquipped=item.id==='none' ? equippedPets.length===0 : equippedPets.includes(item.id);
         const card=document.createElement('div');card.className='pet-card'+(isEquipped?' active':'');
-        const action=isEquipped?'С собой ✓':isOwned?'Взять':'Купить · '+item.price+' 🐟';
-        card.innerHTML=`<canvas class="item-preview" width="68" height="60" data-art="${item.id}" aria-hidden="true"></canvas><h4>${item.name}</h4><p>${item.desc}</p><button class="btn btn-small" ${isEquipped?'disabled':''}>${action}</button>`;
+        let action;
+        if(item.id==='none') action=equippedPets.length?'Убрать всех':'Пусто';
+        else if(isEquipped) action='Убрать';
+        else if(isOwned) action='Взять';
+        else action='Купить · '+item.price+' 🐟';
+        const locked=(item.id==='none'&&!equippedPets.length)?'disabled':'';
+        card.innerHTML=`<canvas class="item-preview" width="68" height="60" data-art="${item.id}" aria-hidden="true"></canvas><h4>${item.name}</h4><p>${item.desc}</p><button class="btn btn-small" ${locked}>${action}</button>`;
         paintPreview(card.querySelector('canvas'),0);
         card.querySelector('button').onclick = () => {
-            if (isOwned) {
-                if(item.id!=='none'){cue('shop');speakLine('pet');}
-                equippedPet = item.id;
+            if (item.id === 'none') {
+                if (!equippedPets.length) return;
+                equippedPets = [];
+                cue('shop');
                 savePets();
+                syncPetStates();
                 showPetsMenu();
+                return;
+            }
+            if (isEquipped || isOwned) {
+                cue('shop');
+                if (!isEquipped) speakLine('pet');
+                togglePet(item.id);
             } else if (fishCount >= item.price) {
                 fishCount -= item.price;
                 ownedPets.push(item.id);
-                if(item.id!=='none'){cue('shop');speakLine('pet');}
-                equippedPet = item.id;
+                equippedPets.push(item.id);
+                cue('shop');speakLine('pet');
                 saveWardrobe();
                 savePets();
+                syncPetStates();
                 showToast(item.icon, 'Новый питомец!', `${item.name} теперь с тобой!`);
                 showPetsMenu();
             } else {
@@ -1589,7 +1675,7 @@ function respawn() {
         hasShield: false, invuln: 0, platform: start
     });
     jumpQueued = false; interactQueued = false; jumpBuffer = edgeGrace = 0;
-    petState.x = player.x - 32; petState.y = player.y + 22;
+    resetPetStates();
     syncShieldUI();
     updateCamera();
 }
@@ -1763,7 +1849,7 @@ function finishLevel() {
     }
 }
 function die(fell) {
-    if (fell && equippedPet === 'turtle' && !petFallSaveUsed) {
+    if (fell && equippedPets.includes('turtle') && !petFallSaveUsed) {
         cue('save');speakLine('rescue');
         petFallSaveUsed = getCurrentProfile().turtleUsed = true;
         saveProfiles();
@@ -2113,7 +2199,7 @@ function tick() {
     }
 
     for (const f of levelData.fishes || []) {
-        const near = equippedPet === 'hamster' &&
+        const near = equippedPets.includes('hamster') &&
             Math.hypot((player.x + 17) - (f.x + 14), (player.y + 17) - (f.y + 14)) < 95;
         if (f.taken || !(near || overlaps(player, f))) continue;
         burst(f.x + 12, f.y + 12, '#ffdf82', 9);
@@ -2139,7 +2225,7 @@ function tick() {
     }
 
     for (const k of levelData.keys) {
-        const fetched = equippedPet === 'fox' &&
+        const fetched = equippedPets.includes('fox') &&
             Math.hypot((player.x + 17) - (k.x + 15), (player.y + 17) - (k.y + 15)) <= 64;
         if (k.taken || !(overlaps(player, k) || fetched)) continue;
         burst(k.x + 12, k.y + 12, KEY_COLORS[k.color], 16);
@@ -2198,13 +2284,17 @@ function tick() {
         }
     }
 
-    if (equippedPet !== 'none') {
-        if (right !== left) petState.left = left;
-        const targetX = clamp(player.x + 17 + (petState.left ? 32 : -32), 12, levelData.width - 12);
-        const targetY = player.y + (flyingPet(equippedPet) ? 0 : 25);
-        petState.x += (targetX - petState.x) * step * 8;
-        petState.y += (targetY - petState.y) * step * 10;
+    for (let i = 0; i < petStates.length; i++) {
+        const pet = petStates[i];
+        if (right !== left) pet.left = left;
+        // Каждый питомец держится на своём месте в цепочке за котиком.
+        const behind = pet.left ? 1 : -1;
+        const targetX = clamp(player.x + 17 + behind * (32 + i * PET_SPACING), 12, levelData.width - 12);
+        const targetY = player.y + (flyingPet(pet.id) ? 0 : 25);
+        pet.x += (targetX - pet.x) * step * 8;
+        pet.y += (targetY - pet.y) * step * 10;
     }
+    separatePetStates();
     updateCamera();
 }
 function loop(now) {
@@ -2447,24 +2537,25 @@ function render() {
         const side=(item.id==='flower'||item.id==='bow')?(spriteFlip?8:-8):0;
         Rooftops.object(ctx,item.id,x+side,y+height-stride,1.5,spriteFlip);
     }
-    if(equippedPet!=='none'){
-        const rate={puppy:9,hamster:13,parrot:7,turtle:4,bunnyPet:5,fox:8,owl:4,firefly:12}[equippedPet];
+    const petRate={puppy:9,hamster:13,parrot:7,turtle:4,bunnyPet:5,fox:8,owl:4,firefly:12};
+    for (const pet of petStates) {
+        const rate=petRate[pet.id]||8;
         const phase=Math.floor(t*rate)%2;
-        const lift=flyingPet(equippedPet)?Math.sin(t*4)*3:equippedPet==='bunnyPet'?Math.abs(Math.sin(t*5))*6:phase;
-        Rooftops.object(ctx,equippedPet,petState.x,petState.y-lift,1.8,petState.left,phase);
-    }
-    if(equippedPet==='firefly' && settings.motion){
-        for(let i=0;i<4;i++)Rooftops.sparkle(ctx,petState.x+(petState.left?1:-1)*(10+6*i),petState.y+Math.sin(t*4+i)*4,1,'#ffdd91');
-    }
-    if(equippedPet==='owl' && open){
-        ctx.save();ctx.translate(petState.x,petState.y-19);
-        ctx.rotate(Math.atan2(gy+30-petState.y,gx+24-petState.x));glyph('➜',0,0,18);ctx.restore();
-    }
-    if (equippedPet === 'parrot') {
-        const next=levelData.keys.filter(k=>!k.taken).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
-        if (next) {
-            ctx.save(); ctx.translate(petState.x,petState.y-18); ctx.rotate(Math.atan2(next.y-petState.y,next.x-petState.x));
-            glyph('➜',0,0,20); ctx.restore();
+        const lift=flyingPet(pet.id)?Math.sin(t*4)*3:pet.id==='bunnyPet'?Math.abs(Math.sin(t*5))*6:phase;
+        Rooftops.object(ctx,pet.id,pet.x,pet.y-lift,1.8,pet.left,phase);
+        if(pet.id==='firefly' && settings.motion){
+            for(let i=0;i<4;i++)Rooftops.sparkle(ctx,pet.x+(pet.left?1:-1)*(10+6*i),pet.y+Math.sin(t*4+i)*4,1,'#ffdd91');
+        }
+        if(pet.id==='owl' && open){
+            ctx.save();ctx.translate(pet.x,pet.y-19);
+            ctx.rotate(Math.atan2(gy+30-pet.y,gx+24-pet.x));glyph('➜',0,0,18);ctx.restore();
+        }
+        if (pet.id === 'parrot') {
+            const next=levelData.keys.filter(k=>!k.taken).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
+            if (next) {
+                ctx.save(); ctx.translate(pet.x,pet.y-18); ctx.rotate(Math.atan2(next.y-pet.y,next.x-pet.x));
+                glyph('➜',0,0,20); ctx.restore();
+            }
         }
     }
     ctx.restore();
